@@ -257,7 +257,8 @@ function init() {
   }
 
   /* ---------- everything that happens at a given moment ---------- */
-  let lastSec = -1, gone = false, lastSp = '';
+  const spillEls = [...stage.querySelectorAll('.spill,.dw-wash')].map(e => (e.dataset.k = e.classList.contains('dw-wash') ? .9 : 1, e)), hudEls = [...stage.querySelectorAll('.hud,.subs')];
+  let lastSec = -1, gone = false, lastSp = '', lastHf = '';
   function render(p) {
     pin();
     const cz = camera(p);
@@ -268,7 +269,7 @@ function init() {
     leaf.style.transform = `translate3d(-120px,-100px,188px) rotateY(${la}deg)`;
     leafb.style.transform = `translate3d(-120px,-100px,188px) rotateY(${la}deg) translate3d(240px,0,0) rotateY(180deg)`;
     const sp = (.25 + open * .75).toFixed(2);
-    if (sp !== lastSp) { lastSp = sp; stage.style.setProperty('--sp', sp); }
+    if (sp !== lastSp) { lastSp = sp; for (const e of spillEls) e.style.opacity = (e.dataset.k * sp).toFixed(3); }
     leaf.classList.toggle('still', open > .98);
     bloom.style.opacity = (Math.sin(clamp((p - .05) / .2) * Math.PI) * .6).toFixed(3);
     // someone crosses the aisle with a folder
@@ -291,7 +292,8 @@ function init() {
     const ho = sstep(.955, .972, p);
     hero.style.setProperty('--ho', ho.toFixed(3));
     hero.dataset.hid = ho < .02 ? '1' : '0';
-    stage.style.setProperty('--hf', (1 - sstep(.93, .955, p)).toFixed(3));   // the film's own controls leave before the page takes the frame, in either direction
+    const hf = (1 - sstep(.93, .955, p)).toFixed(3);   // the film's own controls leave before the page takes the frame, in either direction
+    if (hf !== lastHf) { lastHf = hf; for (const e of hudEls) e.style.opacity = hf; }
     stage.dataset.hand = p > .95 ? '1' : '0';
     hero.inert = ho < .5;
     {
@@ -317,7 +319,7 @@ function init() {
   }
 
   /* ---------- scroll drives time; a little inertia so it feels filmed, not scrubbed ---------- */
-  const AUTO_MS = 60000;                    // the "Walk in" button plays the whole film in a minute
+  const AUTO_MS = 75000;                    // the "Walk in" button plays the whole film in 75 seconds
   const VMAX = .22;                         // progress per second: only a violent flick is held back
   let target = 0, cur = 0, raf = 0, lastT = 0, auto = null;
   function pin() {
@@ -399,19 +401,11 @@ function init() {
   })();
 
   /* ---------- keep it quiet when nobody can see it ---------- */
-  new IntersectionObserver(es => es.forEach(e => { stage.dataset.active = e.isIntersecting ? '1' : '0'; if (!e.isIntersecting) stale = true; })).observe(sec);
+  new IntersectionObserver(es => es.forEach(e => { stage.dataset.active = e.isIntersecting ? '1' : '0'; })).observe(sec);
 
-  /* ---------- the compositor drops tiles of a scene this big while it is off screen, or mid-scroll, and can come back with the wall missing.
-     When the page has settled somewhere new, rebuild the layers once, in a single task, so nothing is ever painted half-made. ---------- */
-  let settleT = 0, builtAt = -1, stale = false;   // stale: the stage was off screen, so the compositor may have let go of its tiles
-  const rebuild = () => { vp.style.display = 'none'; void vp.offsetHeight; vp.style.display = ''; builtAt = cur; stale = false; };
-  addEventListener('scroll', () => {
-    clearTimeout(settleT);
-    settleT = setTimeout(() => {
-      if (stage.dataset.active !== '1' || auto) return;
-      if (stale || builtAt < 0 || Math.abs(cur - builtAt) > .08 || (cur < .02 && builtAt >= .02)) rebuild();
-    }, 240);
-  }, { passive: true });
+  /* The scene is never torn down and rebuilt while it is on screen: that re-lays-out and re-rasters every layer at once, and showed as a hitch each time scrolling paused.
+     What keeps tiles from being lost is how the scene is built (whole-pixel slabs, only what can reach the frame is drawn, see docs/architecture.md). When the film
+     has been switched off behind the page (data-gone), the browser draws it afresh by itself when it is switched back on, under the opaque hero. */
 
   /* ---------- a far storm: strikes come at random, only while the camera is inside the room ---------- */
   const rainPl = [...world.querySelectorAll('.pl-rain')];
@@ -438,7 +432,9 @@ function init() {
   const relayout = () => { clearTimeout(rz); rz = setTimeout(() => { layout(); readScroll(); cur = target; render(cur); }, 80); };
   addEventListener('resize', relayout);
   layout(); readScroll(); cur = target; render(cur); kick();
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { layout(); readScroll(); cur = target; render(cur); });
+  const show = () => requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('ready')));
+  setTimeout(show, 1500);   // if the fonts never report in, show it anyway
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { layout(); readScroll(); cur = target; render(cur); show(); });
   addEventListener('load', () => { layout(); readScroll(); cur = target; render(cur); });
 
   window.PJTour = {

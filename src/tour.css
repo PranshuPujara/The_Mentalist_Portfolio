@@ -1,11 +1,15 @@
 /* ================================================================ the walk-in
    A scroll-scrubbed camera move through a paper-diorama case room (CSS 3D), ending on the board and cutting into the hero. */
 .tour{display:none}
-.has-tour{--tl:1000;--pin:calc((var(--tl) - 100) * .1vh);--pin:calc((var(--tl) - 100) * .1svh)}
+.has-tour{--tl:1250;--pin:calc((var(--tl) - 100) * .1vh);--pin:calc((var(--tl) - 100) * .1svh)}
 .has-tour .tour{display:block;position:relative;height:calc(var(--tl) * 1vh);height:calc(var(--tl) * 1svh)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#090504;z-index:1;color:var(--cream);isolation:isolate}
 /* once the page has taken over the film is switched off, not just hidden: its animations kept the browser restyling and re-laying-out the whole page on every frame (about a fifth of the main thread, at rest), and its layers kept GPU memory */
 .stage[data-gone="1"]{visibility:hidden;content-visibility:hidden}
+/* The film is shown once it has been laid out and drawn for the first time (class "ready", set by tour.js). Without this the first frame is half built: no floor yet, the menu still showing. */
+.has-tour .stage:not(.ready){opacity:0;animation:stageIn .01s 3s forwards}
+.has-tour .stage.ready{transition:opacity .45s var(--ease)}
+@keyframes stageIn{to{opacity:1}}
 .vp{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;transform:scale(var(--k,1));--P:900px}
 .cam{position:absolute;inset:0;perspective:var(--P);perspective-origin:50% 50%}
 .rig{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50% var(--P);will-change:transform}
@@ -14,12 +18,12 @@
 .world>*{position:absolute;left:0;top:0;transform-origin:0 0}
 .pl svg,.bb svg{display:block;overflow:visible}
 .bb{will-change:opacity}
-.spill{opacity:var(--sp,.25)}
+.spill{opacity:.25}
 .pl-leaf{backface-visibility:hidden}
 .bb.still *,.pl-leaf.still *{animation-play-state:paused!important}
 /* light from the room: a wash around the door, the IN SESSION lamp, and the sconces. Opacity only, so they cost nothing to animate. */
 .lo{position:absolute;left:0;top:0;transform-origin:0 0}
-.dw-wash{position:absolute;width:1800px;height:1000px;background:radial-gradient(ellipse at 50% 56%,rgba(255,207,138,.5),rgba(240,168,80,.16) 38%,transparent 68%);opacity:calc(var(--sp,.25) * .9);pointer-events:none}
+.dw-wash{position:absolute;width:1800px;height:1000px;background:radial-gradient(ellipse at 50% 56%,rgba(255,207,138,.5),rgba(240,168,80,.16) 38%,transparent 68%);opacity:.225;pointer-events:none}
 .dw-lamp,.dw-sc{position:absolute;pointer-events:none}
 .dw-lamp{width:244px;height:72px;background:radial-gradient(ellipse,rgba(255,226,170,.7),rgba(255,180,90,0) 72%);animation:lampf 9s steps(1) infinite}
 .dw-sc{width:420px;height:520px;background:radial-gradient(ellipse,rgba(255,214,150,.38),transparent 68%);animation:scf 7s steps(1) infinite}
@@ -136,7 +140,7 @@
 .subs{position:absolute;z-index:4;left:50%;bottom:max(40px,6svh);transform:translateX(-50%);width:min(760px,90vw);text-align:center;pointer-events:none;display:grid;gap:6px}
 .sl{margin:0;min-height:1.35em;font:clamp(17px,1.9vw,25px)/1.35 var(--type);color:#F6EEDB;text-shadow:0 2px 3px #000,0 0 20px #000,0 0 6px #000;opacity:0;transform:translateY(6px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 .sl.on{opacity:1;transform:none}
-.hud,.subs{opacity:var(--hf,1)}
+.hud,.subs{opacity:1}
 .stage[data-hand="1"] .hud,.stage[data-hand="1"] .subs,.stage[data-hand="1"] .title{visibility:hidden}
 .hud{position:absolute;z-index:5;inset:0;pointer-events:none}
 /* the film fills the whole window; a soft shade at the top and bottom keeps the logo, the buttons and the subtitles readable over a pale wall */

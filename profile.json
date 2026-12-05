@@ -5,16 +5,16 @@
     "first": "Pranshu",
     "last": "Pujara",
     "initials": "PP",
-    "email": "YOUR_EMAIL@example.com",
-    "github": "YOUR_GITHUB_USERNAME",
-    "linkedin": "YOUR_LINKEDIN_HANDLE",
-    "resume": "YOUR_RESUME_URL"
+    "email": "pranshupujara08@gmail.com",
+    "github": "PranshuPujara",
+    "linkedin": "pranshu-pujara-2a0564376",
+    "resume": ""
   },
 
   "handles": {
-    "codeforces": "YOUR_CODEFORCES_HANDLE",
-    "leetcode": "YOUR_LEETCODE_HANDLE",
-    "codechef": "YOUR_CODECHEF_HANDLE"
+    "codeforces": "Immutable",
+    "leetcode": "pranshu404",
+    "codechef": ""
   },
 
   "sync": {
@@ -64,8 +64,8 @@
         "Friend-aware filtering.",
         "[[70+]] unique users across [[200+]] sessions."
       ],
-      "repo": "YOUR_REPO_FOR_FORGESOLVE",
-      "live": "YOUR_LIVE_URL_FOR_FORGESOLVE",
+      "repo": "https://github.com/PranshuPujara/ForgeSolve",
+      "live": "https://forgesolve.vercel.app/",
       "exhibit": "forgesolve",
       "visitorLikes": "You like tools that take the friction out of practice.",
       "board": { "line": "10K+ problems, one desk" }
@@ -81,8 +81,8 @@
         "Machine learning demand forecasting.",
         "An offline AI POS assistant built on SmolLM2-360M and WebGPU."
       ],
-      "repo": "YOUR_REPO_FOR_RESTAURANT_INTELLIGENCE",
-      "live": null,
+      "repo": "https://github.com/PranshuPujara/AI_Restaurant_Intelligence_Platform",
+      "live": "https://airestaurantintelligenceplatform-sujz7rfo2psjuvzbxdghu4.streamlit.app/",
       "exhibit": "restaurant",
       "visitorLikes": "You like it when data starts answering back.",
       "board": { "line": "" }
@@ -98,8 +98,8 @@
         "SOS alerts.",
         "Google Maps integration."
       ],
-      "repo": "YOUR_REPO_FOR_RESCUEL",
-      "live": null,
+      "repo": "https://github.com/PranshuPujara/Rescuel",
+      "live": "https://pranshupujara.github.io/Rescuel/",
       "exhibit": "rescuel",
       "visitorLikes": "You notice what matters when things go wrong.",
       "board": { "line": "it notices. it sends for help." }
@@ -121,9 +121,9 @@
     { "kind": "leetcode", "rating": 1707, "topPercent": 13.47 },
     { "kind": "codeforces", "rating": 1204 },
     { "kind": "codechef", "peak": 1502 },
-    { "kind": "stat", "value": "950+", "label": "problems solved", "note": "so far." },
+    { "kind": "stat", "value": "1000+", "label": "problems solved", "note": "so far." },
     { "kind": "stat", "value": "95+", "label": "contests entered", "note": "under the clock." },
-    { "kind": "stat", "value": "26", "label": "merged pull requests", "note": "across 15 repositories." },
+    { "kind": "stat", "value": "50+", "label": "merged pull requests", "note": "across 20+ repositories." },
     { "kind": "rank", "value": "#733", "rank": 733, "of": 47951, "label": "GSSoC 2026, global rank", "note": "of 47,951 participants." },
     { "kind": "stat", "value": "2nd", "label": "Second Prize, Inter-Division Team Coding Competition", "note": "as a team." }
   ],
@@ -138,7 +138,7 @@
   ],
 
   "fieldNotes": [
-    { "label": "Field work", "text": "26 merged pull requests across 15 repositories, so far." },
+    { "label": "Field work", "text": "50+ merged pull requests across 20+ repositories, so far." },
     { "label": "Under study", "text": "Data structures, algorithms, and how machines learn." },
     { "label": "The next case", "text": "Not yet assigned. Suggestions welcome." }
   ],
@@ -146,28 +146,28 @@
   "tour": {
     "question": "who is he?",
     "city": "AHMEDABAD",
-    "summary": "Pranshu Pujara, a computer science student at Nirma University, 950 problems solved, 95 contests, LeetCode 1707, Codeforces 1204, 26 merged pull requests across 15 repositories, and a GSSoC 2026 rank of 733 out of 47,951.",
+    "summary": "Pranshu Pujara, a computer science student at Nirma University, 1,000+ problems solved, 95 contests, LeetCode 1707, Codeforces 1204, 50+ merged pull requests across 20+ repositories, and a GSSoC 2026 rank of 733 out of 47,951.",
     "dialogue": [
       ["— Who opened the file?", "— Nobody. It was open when we got here."],
       ["— So whose is it?", "— Pranshu Pujara. Second year, Nirma University."],
       ["— A student?", "— Computer science, Ahmedabad. CGPA 8.69."],
       ["— Is he asleep?", "— He is thinking. It looks the same."],
-      ["— What does he do all day?", "— Nine hundred fifty problems. Ninety-five contests."],
+      ["— What does he do all day?", "— One thousand problems. Ninety-five contests."],
       ["— Ratings?", "— LeetCode 1707. Codeforces 1204. Pupil."],
-      ["— Anything out in the open?", "— Twenty-six merged pull requests. Fifteen repositories."],
+      ["— Anything out in the open?", "— Over fifty merged pull requests. Over twenty repositories."],
       ["— Ranked?", "— GSSoC 2026. Number 733 of 47,951."],
       ["— So what did he build?", "— Three cases. It is all on the board."]
     ],
     "slips": [
       { "label": "LEETCODE / CODEFORCES", "value": "1707 / 1204" },
       { "label": "GSSOC 2026", "value": "#733 of 47,951" },
-      { "label": "OPEN SOURCE", "value": "26 merged PRs" },
-      { "label": "ON THE RECORD", "value": "950+ solved" }
+      { "label": "OPEN SOURCE", "value": "50+ merged PRs" },
+      { "label": "ON THE RECORD", "value": "1000+ solved" }
     ],
     "monitors": {
       "left": { "label": "LEETCODE", "value": "1707", "note": "top 13.47 percent", "fill": 0.865 },
       "right": { "label": "CODEFORCES", "value": "1204", "note": "pupil" },
-      "commits": { "line1": "26 merged", "line2": "15 repositories" },
+      "commits": { "line1": "50+ merged", "line2": "20+ repositories" },
       "rank": { "label": "GSSOC 2026", "value": "#733", "note": "of 47,951" }
     }
   }

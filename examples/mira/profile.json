@@ -1,0 +1,171 @@
+{
+  "$schema": "../../profile.schema.json",
+
+  "person": {
+    "first": "Mira",
+    "last": "Okafor",
+    "initials": "MO",
+    "email": "mira@example.com",
+    "github": "YOUR_GITHUB_USERNAME",
+    "linkedin": "YOUR_LINKEDIN_HANDLE",
+    "resume": ""
+  },
+
+  "handles": {
+    "codeforces": "YOUR_CODEFORCES_HANDLE",
+    "leetcode": "YOUR_LEETCODE_HANDLE",
+    "codechef": ""
+  },
+
+  "site": {
+    "title": "Mira Okafor, Case File",
+    "description": "Portfolio of Mira Okafor: backend engineer who likes logistics, graphs, and systems that fail gracefully."
+  },
+
+  "hero": {
+    "typed": ["Case file. Open.", "Access: anyone with a good question."],
+    "role": ["Backend engineer. Graph enthusiast.", "Finder of the slow query nobody mentioned."],
+    "quote": ["Every system tells you where it hurts.", "You only have to listen."],
+    "stamp": ["Under", "review"],
+    "tape": "Measure. Reason. Ship."
+  },
+
+  "subject": {
+    "lede": "Backend engineer, formerly a logistics analyst. The rest is in the file.",
+    "filedBy": "Subject file, as filed by the subject herself.",
+    "fields": [
+      { "label": "Subject", "value": "Mira Okafor" },
+      { "label": "Occupation", "value": "Backend engineer, routing and scheduling" },
+      { "label": "Training", "value": "BSc Mathematics and Computing, 2021" },
+      { "label": "Record", "value": "Top 3.2 percent on LeetCode", "circle": "3.2", "note": "checked twice." },
+      { "label": "Interests", "value": "Graph algorithms, distributed systems, observability, and the history of cartography." },
+      { "label": "Off the clock", "value": "Long-distance trail running and bad detective novels." },
+      { "label": "Susceptible to", "value": "A clean dependency graph." }
+    ],
+    "words": "I like ==finding the one assumption everyone shares==. In practice that means reading query plans, tracing requests across services, and building tools that make a slow system explain itself. Away from the screen I run, badly but often.",
+    "wordsCredit": "In her own words."
+  },
+
+  "cases": [
+    {
+      "title": "Atlas",
+      "stamp": ["Live"],
+      "brief": "A shipment tracking service for a regional carrier. It follows every parcel across depots and flags the ones that are about to be late, hours before the customer would notice.",
+      "tools": "Go, PostgreSQL, Kafka and Grafana, deployed on Kubernetes.",
+      "finds": [
+        "Event pipeline that handles [[40K+]] scans an hour.",
+        "Lateness prediction from route history.",
+        "Dashboards the depot managers actually open.",
+        "Cut late-delivery complaints by [[31%]]."
+      ],
+      "repo": "YOUR_REPO_FOR_ATLAS",
+      "live": null,
+      "exhibit": "card",
+      "image": "images/atlas.webp",
+      "imageAlt": "A dark dashboard titled Atlas with three summary tiles, a line chart of shipments over time, and a list of eight routes with status lights.",
+      "caption": "the dashboard, as the depots see it",
+      "visitorLikes": "You like systems that explain themselves.",
+      "board": { "line": "every parcel, accounted for" }
+    },
+    {
+      "title": "Waypoint",
+      "stamp": ["Open", "source"],
+      "brief": "A small library for planning delivery routes under time windows. It wraps three solvers behind one interface so a team can compare them on its own data.",
+      "tools": "Rust, Python bindings, and a lot of benchmarks.",
+      "finds": [
+        "One interface over three routing solvers.",
+        "Benchmarks on real depot data, not toy graphs.",
+        "Python bindings in one command.",
+        "Used by [[12]] teams so far."
+      ],
+      "repo": "YOUR_REPO_FOR_WAYPOINT",
+      "live": null,
+      "exhibit": "card",
+      "caption": "",
+      "visitorLikes": "You like it when the benchmark decides the argument.",
+      "board": { "line": "" }
+    },
+    {
+      "title": "Dispatch Notes",
+      "stamp": ["Writing"],
+      "brief": "A newsletter about the unglamorous parts of running software in the real world: queues, retries, and the pager.",
+      "tools": "Markdown, a static site generator, and a very patient editor.",
+      "finds": [
+        "Monthly, with no sponsor and no tracking.",
+        "Postmortems written in plain language.",
+        "[[2,400]] subscribers, all of them voluntary."
+      ],
+      "repo": "YOUR_REPO_FOR_DISPATCH_NOTES",
+      "live": "https://example.com/dispatch-notes",
+      "exhibit": "card",
+      "caption": "",
+      "visitorLikes": "You like it when someone writes down what went wrong.",
+      "board": { "line": "what went wrong, in plain words" }
+    }
+  ],
+
+  "toolkit": [
+    { "title": "Primary Instruments", "icon": "nib", "big": true, "also": "also SQL, Bash",
+      "items": [["Go", "1"], ["Rust", "2"], ["Python", "2"]] },
+    { "title": "Engineering Equipment", "icon": "square",
+      "items": [["PostgreSQL", "1"], ["Kafka", "1"], ["gRPC", "1"], ["Kubernetes", "1"]] },
+    { "title": "Analytical Instruments", "icon": "lens",
+      "items": [["Grafana", "1"], ["Prometheus", "1"], ["OR-Tools", "2"], ["Criterion", "2"]] },
+    { "title": "Field Equipment", "icon": "compass",
+      "items": [["Git", ""], ["Neovim", ""], ["Hugo", "3"], ["GitHub Actions", "2 3"]] }
+  ],
+
+  "ledger": [
+    { "kind": "leetcode", "rating": 2010, "topPercent": 3.2 },
+    { "kind": "codeforces", "rating": 1650 },
+    { "kind": "codechef", "peak": 1830 },
+    { "kind": "stat", "value": "600+", "label": "problems solved", "note": "mostly graphs." },
+    { "kind": "stat", "value": "40+", "label": "contests entered", "note": "under the clock." },
+    { "kind": "rank", "value": "#14", "rank": 14, "of": 220, "label": "Regional programming contest, rank", "note": "of 220 teams." },
+    { "kind": "stat", "value": "1st", "label": "Hackathon, logistics track", "note": "with a team of three." }
+  ],
+
+  "palace": [
+    { "name": "The Depot", "note": "queues, schedulers, and things that wait", "icon": "gear" },
+    { "name": "The Map Room", "note": "graphs, routes, and old cartography", "icon": "compass" },
+    { "name": "The Dashboard", "note": "metrics, traces, and the pager", "icon": "lens" },
+    { "name": "The Track", "note": "long runs before breakfast", "icon": "watch" },
+    { "name": "The Reading Room", "note": "detective novels, mostly bad ones", "icon": "book" },
+    { "name": "The Whiteboard", "note": "proofs, sketches, and arguments", "icon": "tree" }
+  ],
+
+  "fieldNotes": [
+    { "label": "Field work", "text": "Maintainer of two open-source routing libraries." },
+    { "label": "Under study", "text": "Consensus protocols, and why they are always harder than the paper." },
+    { "label": "The next case", "text": "Open to interesting problems in logistics and infrastructure." }
+  ],
+
+  "tour": {
+    "question": "who is she?",
+    "city": "OSLO",
+    "summary": "Mira Okafor, a backend engineer, 600 problems solved, 40 contests, LeetCode 2010, Codeforces 1650, CodeChef 1830, and a regional contest rank of 14 out of 220.",
+    "dialogue": [
+      ["— Who opened the file?", "— Nobody. It was open when we got here."],
+      ["— So whose is it?", "— Mira Okafor. Backend engineer."],
+      ["— Where does she work?", "— Routing and scheduling. Oslo."],
+      ["— Is she asleep?", "— She is thinking. It looks the same."],
+      ["— What does she do all day?", "— Six hundred problems. Forty contests."],
+      ["— Ratings?", "— LeetCode 2010. Codeforces 1650. Expert."],
+      ["— Anything out in the open?", "— Two libraries. Twelve teams using them."],
+      ["— Ranked?", "— Regional contest. Number 14 of 220."],
+      ["— So what did she build?", "— Three cases. It is all on the board."]
+    ],
+    "slips": [
+      { "label": "LEETCODE / CODEFORCES", "value": "2010 / 1650" },
+      { "label": "REGIONAL CONTEST", "value": "#14 of 220" },
+      { "label": "OPEN SOURCE", "value": "2 libraries" },
+      { "label": "ON THE RECORD", "value": "600+ solved" }
+    ],
+    "monitors": {
+      "left": { "label": "LEETCODE", "value": "2010", "note": "top 3.2 percent", "fill": 0.968 },
+      "right": { "label": "CODEFORCES", "value": "1650", "note": "expert" },
+      "commits": { "line1": "2 libraries", "line2": "12 teams" },
+      "rank": { "label": "REGIONALS", "value": "#14", "note": "of 220" }
+    }
+  }
+}

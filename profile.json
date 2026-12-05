@@ -1,0 +1,174 @@
+{
+  "$schema": "./profile.schema.json",
+
+  "person": {
+    "first": "Pranshu",
+    "last": "Pujara",
+    "initials": "PP",
+    "email": "YOUR_EMAIL@example.com",
+    "github": "YOUR_GITHUB_USERNAME",
+    "linkedin": "YOUR_LINKEDIN_HANDLE",
+    "resume": "YOUR_RESUME_URL"
+  },
+
+  "handles": {
+    "codeforces": "YOUR_CODEFORCES_HANDLE",
+    "leetcode": "YOUR_LEETCODE_HANDLE",
+    "codechef": "YOUR_CODECHEF_HANDLE"
+  },
+
+  "sync": {
+    "directCodeforces": true,
+    "refreshMinutes": 10,
+    "deductions": true
+  },
+
+  "site": {
+    "title": "Pranshu Pujara Case File",
+    "description": "Portfolio of Pranshu Pujara: computer science student, software builder, and consultant in patterns, algorithms, and loose ends."
+  },
+
+  "hero": {
+    "typed": ["Case file. Open.", "Access: anyone who looks carefully."],
+    "role": ["Computer science student. Software builder.", "Consultant in patterns, algorithms, and loose ends."],
+    "quote": ["Some problems are meant to be solved.", "Others are meant to be understood."],
+    "stamp": ["Still", "investigating"],
+    "tape": "Observe. Deduce. Ship."
+  },
+
+  "subject": {
+    "lede": "Second-year B.Tech student at Nirma University. The rest is in the file.",
+    "filedBy": "Subject file, as filed by the subject himself.",
+    "fields": [
+      { "label": "Subject", "value": "Pranshu Pujara" },
+      { "label": "Occupation", "value": "Student, B.Tech Computer Science Engineering" },
+      { "label": "Institution", "value": "Nirma University, Ahmedabad, 2025 to 2029" },
+      { "label": "Record", "value": "CGPA 8.69 out of 10", "circle": "8.69", "note": "noted." },
+      { "label": "Interests", "value": "Software development, competitive programming, data structures and algorithms, artificial intelligence and machine learning." },
+      { "label": "Off the clock", "value": "Mysteries, psychological thrillers, and (conspicuously) The Mentalist." },
+      { "label": "Susceptible to", "value": "Clever solutions, elegant engineering, unconventional ideas." }
+    ],
+    "words": "I like ==noticing what other people walk past==. These days that means algorithms, machine learning, and building products that are genuinely useful. I'm drawn to clever solutions and unconventional ideas, and to problems that turn out to be more interesting than they first looked. Away from the keyboard, I prefer a good mystery.",
+    "wordsCredit": "In his own words."
+  },
+
+  "cases": [
+    {
+      "title": "ForgeSolve",
+      "stamp": ["Deployed"],
+      "brief": "A full-stack competitive programming platform. It gathers 10K+ problems from Codeforces, LeetCode, and GeeksforGeeks in one place, then tracks how you actually work through them.",
+      "tools": "React, Node.js, Express and Tailwind CSS, deployed on Vercel and Render.",
+      "finds": [
+        "Real-time Codeforces submission tracking.",
+        "Solving streaks, problem timers, and rating and topic analytics.",
+        "Friend-aware filtering.",
+        "[[70+]] unique users across [[200+]] sessions."
+      ],
+      "repo": "YOUR_REPO_FOR_FORGESOLVE",
+      "live": "YOUR_LIVE_URL_FOR_FORGESOLVE",
+      "exhibit": "forgesolve",
+      "visitorLikes": "You like tools that take the friction out of practice.",
+      "board": { "line": "10K+ problems, one desk" }
+    },
+    {
+      "title": "Restaurant Intelligence",
+      "stamp": ["Offline", "AI"],
+      "brief": "An AI-driven analytics platform for restaurants. It turns 10K+ POS transactions into answers: which menu items earn their place, which customers matter most, and what demand will look like next.",
+      "tools": "React, Vite, Python, Pandas, NumPy, Scikit-Learn, Streamlit and Plotly.",
+      "finds": [
+        "BCG Matrix classification across 50+ menu items.",
+        "RFM customer segmentation.",
+        "Machine learning demand forecasting.",
+        "An offline AI POS assistant built on SmolLM2-360M and WebGPU."
+      ],
+      "repo": "YOUR_REPO_FOR_RESTAURANT_INTELLIGENCE",
+      "live": null,
+      "exhibit": "restaurant",
+      "visitorLikes": "You like it when data starts answering back.",
+      "board": { "line": "" }
+    },
+    {
+      "title": "Rescuel",
+      "stamp": ["SOS"],
+      "brief": "A React Native safety application for motorcyclists. It watches the ride, notices a crash, and sends for help.",
+      "tools": "React Native, Firebase Authentication, Firestore and Google Maps.",
+      "finds": [
+        "Live ride monitoring.",
+        "Crash detection from GPS and motion-sensor data.",
+        "SOS alerts.",
+        "Google Maps integration."
+      ],
+      "repo": "YOUR_REPO_FOR_RESCUEL",
+      "live": null,
+      "exhibit": "rescuel",
+      "visitorLikes": "You notice what matters when things go wrong.",
+      "board": { "line": "it notices. it sends for help." }
+    }
+  ],
+
+  "toolkit": [
+    { "title": "Primary Instruments", "icon": "nib", "big": true, "also": "also HTML, CSS",
+      "items": [["C++", ""], ["Python", "2"], ["JavaScript", ""]] },
+    { "title": "Engineering Equipment", "icon": "square",
+      "items": [["React", "1 2"], ["React Native", "3"], ["Node.js", "1"], ["Express", "1"], ["Tailwind CSS", "1"]] },
+    { "title": "Analytical Instruments", "icon": "lens",
+      "items": [["Pandas", "2"], ["NumPy", "2"], ["Scikit-Learn", "2"], ["Plotly", "2"], ["Streamlit", "2"]] },
+    { "title": "Field Equipment", "icon": "compass",
+      "items": [["Git", ""], ["GitHub", ""], ["VS Code", ""], ["LaTeX", ""], ["Vercel", "1"], ["Render", "1"], ["Firebase", "3"]] }
+  ],
+
+  "ledger": [
+    { "kind": "leetcode", "rating": 1707, "topPercent": 13.47 },
+    { "kind": "codeforces", "rating": 1204 },
+    { "kind": "codechef", "peak": 1502 },
+    { "kind": "stat", "value": "950+", "label": "problems solved", "note": "so far." },
+    { "kind": "stat", "value": "95+", "label": "contests entered", "note": "under the clock." },
+    { "kind": "stat", "value": "26", "label": "merged pull requests", "note": "across 15 repositories." },
+    { "kind": "rank", "value": "#733", "rank": 733, "of": 47951, "label": "GSSoC 2026, global rank", "note": "of 47,951 participants." },
+    { "kind": "stat", "value": "2nd", "label": "Second Prize, Inter-Division Team Coding Competition", "note": "as a team." }
+  ],
+
+  "palace": [
+    { "name": "The Laboratory", "note": "artificial intelligence and machine learning", "icon": "flask" },
+    { "name": "The Arena", "note": "competitive programming, clock running", "icon": "watch" },
+    { "name": "The Library", "note": "mysteries and psychological thrillers", "icon": "book" },
+    { "name": "The Screening Room", "note": "movies, television, and The Mentalist", "icon": "reel" },
+    { "name": "The Workshop", "note": "clever solutions and elegant engineering", "icon": "gear" },
+    { "name": "The Study", "note": "data structures and algorithms", "icon": "tree" }
+  ],
+
+  "fieldNotes": [
+    { "label": "Field work", "text": "26 merged pull requests across 15 repositories, so far." },
+    { "label": "Under study", "text": "Data structures, algorithms, and how machines learn." },
+    { "label": "The next case", "text": "Not yet assigned. Suggestions welcome." }
+  ],
+
+  "tour": {
+    "question": "who is he?",
+    "city": "AHMEDABAD",
+    "summary": "Pranshu Pujara, a computer science student at Nirma University, 950 problems solved, 95 contests, LeetCode 1707, Codeforces 1204, 26 merged pull requests across 15 repositories, and a GSSoC 2026 rank of 733 out of 47,951.",
+    "dialogue": [
+      ["— Who opened the file?", "— Nobody. It was open when we got here."],
+      ["— So whose is it?", "— Pranshu Pujara. Second year, Nirma University."],
+      ["— A student?", "— Computer science, Ahmedabad. CGPA 8.69."],
+      ["— Is he asleep?", "— He is thinking. It looks the same."],
+      ["— What does he do all day?", "— Nine hundred fifty problems. Ninety-five contests."],
+      ["— Ratings?", "— LeetCode 1707. Codeforces 1204. Pupil."],
+      ["— Anything out in the open?", "— Twenty-six merged pull requests. Fifteen repositories."],
+      ["— Ranked?", "— GSSoC 2026. Number 733 of 47,951."],
+      ["— So what did he build?", "— Three cases. It is all on the board."]
+    ],
+    "slips": [
+      { "label": "LEETCODE / CODEFORCES", "value": "1707 / 1204" },
+      { "label": "GSSOC 2026", "value": "#733 of 47,951" },
+      { "label": "OPEN SOURCE", "value": "26 merged PRs" },
+      { "label": "ON THE RECORD", "value": "950+ solved" }
+    ],
+    "monitors": {
+      "left": { "label": "LEETCODE", "value": "1707", "note": "top 13.47 percent", "fill": 0.865 },
+      "right": { "label": "CODEFORCES", "value": "1204", "note": "pupil" },
+      "commits": { "line1": "26 merged", "line2": "15 repositories" },
+      "rank": { "label": "GSSOC 2026", "value": "#733", "note": "of 47,951" }
+    }
+  }
+}

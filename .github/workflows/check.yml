@@ -1,0 +1,25 @@
+name: Check
+
+# Every pull request must build, and the example profile must stay valid.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build from profile.json
+        run: python3 build.py --out /tmp/site
+      - name: Build the example fork
+        run: python3 build.py --profile examples/mira/profile.json --out /tmp/example
+      - name: Example contains none of the original author's text
+        run: |
+          if grep -q -i -e pranshu -e pujara -e nirma /tmp/example/index.html; then
+            echo "The example build still contains the original portfolio's text"; exit 1
+          fi

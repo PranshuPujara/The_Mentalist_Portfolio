@@ -1,0 +1,53 @@
+name: Build and deploy
+
+# Runs on every push to main, every six hours so the live figures stay fresh, and from the "Run workflow" button.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # --strict stops the deploy if profile.json still has YOUR_* placeholders or text from the sample portfolio,
+      # so an unfinished page can never go live. The error says which field to fix.
+      - name: Build the page
+        run: python3 build.py --strict
+
+      # If Codeforces or LeetCode is down, the last published figures stay and the deploy carries on.
+      - name: Refresh live Codeforces and LeetCode figures
+        continue-on-error: true
+        env:
+          PREVIOUS_STATS_URL: ${{ steps.pages.outputs.base_url }}/stats.json
+        run: python3 scripts/fetch_stats.py
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

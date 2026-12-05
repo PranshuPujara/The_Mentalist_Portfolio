@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Case-file portfolio profile",
+  "description": "Everything personal about the site. Edit profile.json; editors that read this schema (VS Code, GitHub's web editor) will autocomplete and flag mistakes as you type. build.py performs the full check, including the rules a schema cannot express.",
+  "type": "object",
+  "required": ["person", "handles", "site", "hero", "subject", "cases", "toolkit", "ledger", "palace", "fieldNotes", "tour"],
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "person": {
+      "type": "object",
+      "description": "Who you are and where people can reach you. Leave email, linkedin or resume as an empty string to hide that button.",
+      "required": ["first", "last", "initials"],
+      "properties": {
+        "first": { "type": "string", "minLength": 1, "description": "First line of the big headline. About 9 capital letters at most." },
+        "last": { "type": "string", "minLength": 1, "description": "Second line of the big headline. About 9 capital letters at most." },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 3, "description": "Two or three letters for the round badge and the browser-tab icon." },
+        "email": { "type": "string", "description": "Shown on the contact section. Empty hides it." },
+        "github": { "type": "string", "description": "Username only, such as octocat. Also builds the links to your case repositories." },
+        "linkedin": { "type": "string", "description": "The part after linkedin.com/in/. Empty hides the button." },
+        "resume": { "type": "string", "description": "Full https link to your resume. Empty hides the button." }
+      }
+    },
+
+    "handles": {
+      "type": "object",
+      "description": "Competitive-programming usernames. They link the 'witnesses' line and feed the live figures. Empty or YOUR_* skips that platform.",
+      "properties": {
+        "codeforces": { "type": "string" },
+        "leetcode": { "type": "string" },
+        "codechef": { "type": "string" }
+      }
+    },
+
+    "sync": {
+      "type": "object",
+      "description": "Optional. How the live Codeforces and LeetCode figures behave.",
+      "properties": {
+        "directCodeforces": { "type": "boolean", "default": true, "description": "Also ask Codeforces from the visitor's browser. false = rely on the scheduled refresh only." },
+        "refreshMinutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 10, "description": "How often an open tab re-reads the figures." },
+        "deductions": { "type": "boolean", "default": true, "description": "The small 'observed / deduced' notes beside each live figure." }
+      }
+    },
+
+    "site": {
+      "type": "object",
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "type": "string", "description": "Browser tab title and link-preview title." },
+        "description": { "type": "string", "maxLength": 200, "description": "Search-result and link-preview text. About 160 characters reads best." }
+      }
+    },
+
+    "hero": {
+      "type": "object",
+      "description": "The first screen: a case file with your name blacked out until it is opened.",
+      "required": ["typed", "role", "quote", "stamp", "tape"],
+      "properties": {
+        "typed": { "$ref": "#/definitions/pair", "description": "Two typewriter lines above your name." },
+        "role": { "$ref": "#/definitions/pair", "description": "Two lines under your name. Each must fit one line (about 68 characters)." },
+        "quote": { "$ref": "#/definitions/pair", "description": "The two-line quote that appears when the file opens." },
+        "stamp": { "$ref": "#/definitions/pair", "description": "Two words for the red stamp, such as [\"Still\", \"investigating\"]. Under 14 characters each." },
+        "tape": { "type": "string", "description": "The short line on the strip of tape." }
+      }
+    },
+
+    "subject": {
+      "type": "object",
+      "description": "The 'Subject' section: your dossier and a paragraph in your own words.",
+      "required": ["lede", "filedBy", "fields", "words", "wordsCredit"],
+      "properties": {
+        "lede": { "type": "string", "description": "One sentence under the section title." },
+        "filedBy": { "type": "string", "description": "Typed line above the dossier. Mind the pronoun: 'as filed by the subject himself / herself / themself'." },
+        "fields": {
+          "type": "array", "minItems": 3, "maxItems": 9,
+          "description": "Dossier rows, top to bottom. 4 to 8 reads best.",
+          "items": {
+            "type": "object", "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "string" },
+              "circle": { "type": "string", "description": "A piece of 'value' to circle in red ink, such as a grade." },
+              "note": { "type": "string", "description": "Handwritten note after the circled value." }
+            }
+          }
+        },
+        "words": { "type": "string", "description": "A paragraph in your own words. Wrap a phrase in == == to highlight it." },
+        "wordsCredit": { "type": "string", "description": "The line under the paragraph, such as 'In her own words.'" }
+      }
+    },
+
+    "cases": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "description": "Your three projects. The page, the film and the whiteboard are composed for exactly three.",
+      "items": {
+        "type": "object",
+        "required": ["title", "stamp", "brief", "tools", "finds", "repo", "exhibit", "visitorLikes"],
+        "properties": {
+          "title": { "type": "string", "description": "Project name. Under about 24 characters." },
+          "stamp": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "type": "string" }, "description": "One or two short words for the red stamp, such as [\"Deployed\"]." },
+          "brief": { "type": "string", "description": "Two sentences: what it is, and why anyone would want it." },
+          "tools": { "type": "string", "description": "The technology, as a short sentence." },
+          "finds": {
+            "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string" },
+            "description": "Short findings that appear one by one as the visitor scrolls. Wrap a number in [[ ]] to make it count up, as in [[70+]]."
+          },
+          "repo": { "type": "string", "description": "Repository name under your GitHub account, or a full https link." },
+          "live": { "type": ["string", "null"], "description": "Link to the running project, or null to hide 'Visit the scene'." },
+          "exhibit": { "enum": ["card", "forgesolve", "restaurant", "rescuel"], "description": "'card' shows your own screenshot. The other three are the hand-drawn exhibits of the original portfolio and can each be used once." },
+          "image": { "type": "string", "description": "For exhibit 'card': path to a PNG, JPEG, WebP or GIF, relative to this file. About 1400 px wide and under 300 KB." },
+          "imageAlt": { "type": "string", "description": "Required with 'image'. One sentence describing the screenshot." },
+          "caption": { "type": "string", "description": "Handwritten caption under the screenshot." },
+          "visitorLikes": { "type": "string", "description": "Shown to a visitor who lingers on this case: 'You like ...'. One sentence addressed to them." },
+          "board": {
+            "type": "object", "description": "How the project appears on the whiteboard in the film.",
+            "properties": { "line": { "type": "string", "description": "A short typed line under the title. Empty for none." } }
+          }
+        }
+      }
+    },
+
+    "toolkit": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "description": "Skills in labelled groups. A visitor can filter them by case.",
+      "items": {
+        "type": "object", "required": ["title", "icon", "items"],
+        "properties": {
+          "title": { "type": "string" },
+          "icon": { "enum": ["nib", "square", "lens", "compass", "flask", "watch", "book", "reel", "gear", "tree", "brain"] },
+          "big": { "type": "boolean", "description": "Make this group the large one. Use for one group only." },
+          "also": { "type": "string", "description": "A small line under the group, such as 'also HTML, CSS'." },
+          "items": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" },
+              "description": "[\"Name\", \"1 3\"]: the skill and the cases that used it (\"\" for none)."
+            }
+          }
+        }
+      }
+    },
+
+    "ledger": {
+      "type": "array", "minItems": 3, "maxItems": 10,
+      "description": "The Evidence Room: your numbers, as labelled exhibits.",
+      "items": {
+        "type": "object", "required": ["kind"],
+        "properties": {
+          "kind": { "enum": ["leetcode", "codeforces", "codechef", "rank", "stat"], "description": "leetcode, codeforces and codechef draw a gauge (one row each at most). rank draws a rank bar. stat is a plain figure." },
+          "rating": { "type": "integer", "description": "leetcode and codeforces: the rating." },
+          "topPercent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "description": "leetcode: 13.47 means the top 13.47 percent." },
+          "peak": { "type": "integer", "description": "codechef: peak rating." },
+          "value": { "type": "string", "description": "rank and stat: the figure as displayed, such as '950+', '#733' or '2nd'. Plain numbers count up; '2nd' does not." },
+          "rank": { "type": "integer", "minimum": 1, "description": "rank: your position." },
+          "of": { "type": "integer", "minimum": 1, "description": "rank: the number of participants." },
+          "label": { "type": "string", "description": "What the figure is." },
+          "note": { "type": "string", "description": "A short handwritten note beside it." }
+        }
+      }
+    },
+
+    "palace": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "description": "Six rooms of the memory palace: the things you keep returning to.",
+      "items": {
+        "type": "object", "required": ["name", "note", "icon"],
+        "properties": {
+          "name": { "type": "string", "description": "'The Laboratory', 'The Arena', and so on." },
+          "note": { "type": "string" },
+          "icon": { "enum": ["flask", "watch", "book", "reel", "gear", "tree", "nib", "square", "lens", "compass", "brain"] }
+        }
+      }
+    },
+
+    "fieldNotes": {
+      "type": "array", "minItems": 1, "maxItems": 5,
+      "description": "Short notes above the contact buttons.",
+      "items": {
+        "type": "object", "required": ["label", "text"],
+        "properties": { "label": { "type": "string" }, "text": { "type": "string" } }
+      }
+    },
+
+    "tour": {
+      "type": "object",
+      "description": "The film that plays before the page: agents in a case room talk about you, then the camera finds the board.",
+      "required": ["question", "city", "summary", "dialogue", "slips", "monitors"],
+      "properties": {
+        "question": { "type": "string", "maxLength": 18, "description": "The handwritten question on the whiteboard, such as 'who is she?'" },
+        "city": { "type": "string", "description": "The label on the map pinned to the board. Capitals look best." },
+        "summary": { "type": "string", "description": "One sentence of facts for screen readers: the film's text alternative." },
+        "dialogue": {
+          "type": "array", "minItems": 9, "maxItems": 9,
+          "description": "Nine exchanges, each a question and an answer. Keep each line under 60 characters.",
+          "items": { "$ref": "#/definitions/pair" }
+        },
+        "slips": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "description": "The four slips of paper pinned on the board.",
+          "items": {
+            "type": "object", "required": ["label", "value"],
+            "properties": { "label": { "type": "string", "description": "Small red typewriter label, capitals." }, "value": { "type": "string", "description": "The figure. Shrinks to fit." } }
+          }
+        },
+        "monitors": {
+          "type": "object", "required": ["left", "right", "commits", "rank"],
+          "description": "The text on four small screens in the room.",
+          "properties": {
+            "left": { "type": "object", "required": ["label", "value", "note"], "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "note": { "type": "string" }, "fill": { "type": "number", "minimum": 0, "maximum": 1, "description": "Length of the bar under the value, 0 to 1." } } },
+            "right": { "type": "object", "required": ["label", "value", "note"], "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "note": { "type": "string" } } },
+            "commits": { "type": "object", "required": ["line1", "line2"], "properties": { "line1": { "type": "string" }, "line2": { "type": "string" } } },
+            "rank": { "type": "object", "required": ["label", "value", "note"], "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "note": { "type": "string" } } }
+          }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "pair": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 } }
+  }
+}

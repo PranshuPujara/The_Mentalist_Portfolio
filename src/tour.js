@@ -1,0 +1,451 @@
+/* ================================================================ the walk-in: camera, beats, controls, match cut into the hero */
+(() => {
+'use strict';
+const root = document.documentElement;
+if (!root.classList.contains('has-tour')) return;
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eout = t => 1 - Math.pow(1 - t, 3);
+
+try {
+  if (!(window.CSS && CSS.supports('transform-style', 'preserve-3d'))) throw new Error('no 3d');
+  init();
+} catch (err) {
+  console.error('walk-in disabled:', err);
+  root.classList.remove('has-tour', 'tour-on');
+}
+
+function init() {
+  const sec = $('#tour'), stage = $('#stage'), vp = $('#vp'), world = $('#world');
+  const rigs = [...stage.querySelectorAll('.rig')], worlds = [...stage.querySelectorAll('.world')];
+  const hero = $('.hero'), heroInner = $('#heroInner'), sheet = $('.sheet');
+  const bloom = $('#bloom'), title = $('#title'), tc = $('#tc'), subEls = [...stage.querySelectorAll('.sl')];
+  const walkBtn = $('#walk'), skipBtn = $('#skip'), pauseBtn = $('#pause');
+  const leaf = $('#leaf'), leafb = $('#leafb'), wallEls = [...stage.querySelectorAll('.pl-door,.pl-dwfx,.pl-corr')], slabs = [...stage.querySelectorAll('.slab')].map(el => ({ el, z0: +el.dataset.z0, k: el.dataset.k || '', vis: true })), reveal = [...world.querySelectorAll('.pl-jb')], board = $('#board'), paper = $('#subj-paper');
+
+  /* ---------- the set: everything that has a depth and should fade as the lens passes it ---------- */
+  const bbs = [...world.querySelectorAll('.bb,.mote')].map(el => ({ el, z: +el.dataset.z, zf: +el.dataset.zf, mul: 1, o: -1, id: el.id }));
+  /* GPU memory is what this scene runs out of, and a Retina screen rasters every layer at 2x2. The cut-outs are never shown larger than about
+     0.8x of their authored size, so on dense screens draw them at 3/4 size and let the compositor scale them up: same picture, 45% fewer pixels. */
+  const dpr = window.devicePixelRatio || 1, mem = navigator.deviceMemory || 8;
+  const tier = dpr >= 1.75 ? (mem <= 4 ? 2 : 1) : (mem <= 4 ? 1 : 0);        // 0: full, 1: light, 2: lighter
+  const LO = [1, 1.35, 1.6][tier];
+  // Soft planes are drawn smaller and scaled up; how much smaller depends on the screen's density and memory. Sizes are whole pixels (fractional
+  // layer sizes make Chrome drop tiles), the scale carries the remainder.
+  const LOF = window.PJ_LOF || [1, 1.4, 1.8][tier];
+  if (LOF !== 1) for (const e of stage.querySelectorAll('.slab[data-lo]')) {
+    const lo = +e.dataset.lo * (e.dataset.fx === '1' ? 1 : LOF), cw = +e.dataset.cw, ch = +e.dataset.ch, W = Math.ceil(cw / lo), H = Math.ceil(ch / lo);
+    e.style.width = W + 'px'; e.style.height = H + 'px';
+    const sx = cw / W, sy = ch / H;
+    e.style.transform = e.dataset.tf + ' scale(' + sx.toFixed(5) + ',' + sy.toFixed(5) + ')';
+    e.firstElementChild.style.transform = 'scale(' + (1 / sx).toFixed(5) + ',' + (1 / sy).toFixed(5) + ')';
+  }
+  if (LO > 1) for (const b of bbs) {
+    const el = b.el; if (!el.classList.contains('bb')) continue;
+    const w = parseFloat(el.style.width), h = parseFloat(el.style.height), inner = document.createElement('div');
+    inner.className = 'lo'; inner.style.cssText = `width:${w}px;height:${h}px;transform:scale(${(1 / LO).toFixed(4)})`;
+    while (el.firstChild) inner.appendChild(el.firstChild);
+    el.appendChild(inner);
+    el.style.width = (w / LO).toFixed(1) + 'px'; el.style.height = (h / LO).toFixed(1) + 'px';
+    el.style.transform += ` scale(${LO})`; b.lo = LO;
+  }
+  const byId = id => bbs.find(b => b.id === id);
+  const runner = byId('runner');
+
+
+  /* ---------- the card on the board is the hero's sheet in miniature: redraw it from the live hero so the cut lands at any size ---------- */
+  const g$ = id => document.getElementById(id);
+  const cardParts = {
+    sh: g$('sj-sh'), paper: paper, inn: g$('sj-in'), clip: g$('sj-clip'), t1: g$('sj-t1'), t2: g$('sj-t2'), ru1: g$('sj-ru1'), ru2: g$('sj-ru2'),
+    b: ['sj-b1', 'sj-b2', 'sj-b3', 'sj-b4'].map(g$), dash: g$('sj-dash'), st: g$('sj-st'), sto: g$('sj-st-o'), sti: g$('sj-st-i'), sta: g$('sj-st-a'), stb: g$('sj-st-b')
+  };
+  const num = v => (+v).toFixed(2);
+  function off(el) {                       // position inside the sheet, in the sheet's own pixels (transform-free)
+    let x = 0, y = 0;
+    for (let n = el; n && n !== sheet; n = n.offsetParent) {
+      x += n.offsetLeft; y += n.offsetTop;
+      const o = n.offsetParent;
+      if (o && o !== sheet) { x += o.clientLeft; y += o.clientTop; }
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+  function fitCard() {
+    if (!paper || !sheet.offsetWidth) return;
+    const W = sheet.offsetWidth, H = sheet.offsetHeight, f = 330 / W, h = H * f, y0 = 380 - h / 2, q = s => sheet.querySelector(s);
+    const A = (el, o) => { for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? num(o[k]) : o[k]); };
+    A(cardParts.paper, { y: y0, height: h }); A(cardParts.sh, { y: y0 + 10, height: h });
+    cardParts.inn.setAttribute('transform', `translate(435 ${num(y0)}) scale(${f.toFixed(5)})`);
+    const cs = e => getComputedStyle(e);
+    // the paper clip
+    const cl = q('.clip'), ccs = cs(cl), cw = parseFloat(ccs.width) || 26, chh = parseFloat(ccs.height) || 64, cl0 = parseFloat(ccs.left) || 52, ct0 = parseFloat(ccs.top) || -18;
+    const k = Math.min(cw / 36, chh / 76);
+    cardParts.clip.setAttribute('transform', `translate(${num(cl0 + cw / 2)} ${num(ct0 + chh / 2)}) rotate(4) translate(${num(-cw / 2)} ${num(-chh / 2)}) translate(${num((cw - 36 * k) / 2)} ${num((chh - 76 * k) / 2)}) scale(${k.toFixed(4)}) translate(6 4)`);
+    // typed lines: baseline sits a third of an em below the line's middle
+    const line = (el, t) => { const o = off(el), fs = parseFloat(cs(el).fontSize), lh = parseFloat(cs(el).lineHeight) || fs * 1.35; A(t, { x: o.x, y: o.y + lh / 2 + fs * .34, 'font-size': fs }); };
+    line(q('.typed'), cardParts.t1); line(q('.typed--sub'), cardParts.t2);
+    const ru = off(q('.rule2'));
+    cardParts.ru1.setAttribute('d', `M${num(ru.x)} ${num(ru.y + .75)}H${num(ru.x + ru.w)}`); cardParts.ru2.setAttribute('d', `M${num(ru.x)} ${num(ru.y + 4.65)}H${num(ru.x + ru.w)}`);
+    // the redaction bars overhang their text by .04em / .05em, exactly like the hero's
+    [q('.r1'), q('.r2'), q('.r3'), q('.r4')].forEach((el, i) => {
+      const o = off(el), fs = parseFloat(cs(el).fontSize), dx = fs * .05, dy = fs * .04;
+      A(cardParts.b[i], { x: o.x - dx, y: o.y - dy, width: o.w + 2 * dx, height: o.h + 2 * dy });
+    });
+    const d = off(q('.dash')); A(cardParts.dash, { x: d.x, y: d.y, width: d.w, height: d.h });
+    // the stamp
+    const st = q('.stamp'), so = off(st), scs = cs(st), sfs = parseFloat(scs.fontSize), slh = parseFloat(scs.lineHeight) || sfs * 1.12;
+    const bw = parseFloat(scs.borderTopWidth) || 3, pt = parseFloat(scs.paddingTop) || 9;
+    cardParts.st.setAttribute('transform', `translate(${num(so.x + so.w / 2)} ${num(so.y + so.h / 2)}) rotate(7)`);
+    A(cardParts.sto, { x: -so.w / 2 + bw / 2, y: -so.h / 2 + bw / 2, width: so.w - bw, height: so.h - bw });
+    A(cardParts.sti, { x: -so.w / 2 + bw + 4.5, y: -so.h / 2 + bw + 4.5, width: so.w - 2 * bw - 9, height: so.h - 2 * bw - 9 });
+    const y1 = -so.h / 2 + bw + pt + slh / 2 + sfs * .34;
+    A(cardParts.sta, { y: y1, 'font-size': sfs, 'letter-spacing': scs.letterSpacing }); A(cardParts.stb, { y: y1 + slh, 'font-size': sfs, 'letter-spacing': scs.letterSpacing });
+  }
+
+  /* ---------- layout ---------- */
+  let K = 1, P = 900, HW = 720, HH = 450, camX = 0, camY = 0, camZ = 0, camYaw = 0, camPit = 0, portrait = false, top0 = 0, L = 1;
+  const sheetC = { x: 0, y: 0, w: 1 };   // where the hero's sheet naturally sits in the viewport once the hero is pinned
+  function layout() {
+    const vw = innerWidth, vh = stage.clientHeight || innerHeight;
+    portrait = vw / vh < .9;
+    K = Math.max(vw / 1440, vh / 900);
+    P = portrait ? 700 : 900;
+    HW = vw / (2 * K); HH = vh / (2 * K);
+    // reads first, writes after: none of these depend on the variables set below, and writing first would make every read force a fresh layout
+    top0 = sec.getBoundingClientRect().top + scrollY;
+    L = Math.max(1, sec.offsetHeight - stage.offsetHeight);
+    const sl = sheet.offsetLeft, st = sheet.offsetTop, sw = sheet.offsetWidth, sh = sheet.offsetHeight, hl = heroInner.offsetLeft, ht = heroInner.offsetTop;
+    sheetC.x = hl + sl + sw / 2;
+    sheetC.y = ht + st + sh / 2;
+    sheetC.w = Math.max(1, sw);
+    vp.style.setProperty('--k', K.toFixed(4));
+    vp.style.setProperty('--P', P + 'px');
+    heroInner.style.setProperty('--so', `${sl + sw / 2}px ${st + sh / 2}px`);
+    fitCard();
+    rail();
+  }
+
+  /* ---------- the camera, on rails. [progress, z, x, y, yaw, pitch]; monotone splines so it never overshoots ---------- */
+  const KF = [
+    [0.00, 470, 0, 6, 0, 0],
+    [0.07, 445, 0, 4, 0, 0],
+    [0.13, 385, 0, 2, 0, 0],
+    [0.19, 170, 0, -1, 0, 0],
+    [0.24, -230, 0, -3, 0, 0],
+    [0.285, -700, 0, -3, 0, 0],          // the eye crosses the door plane here, dead centre of the doorway
+    [0.31, -790, -40, -3, -3, 0],
+    [0.37, -1000, -70, -2, -1.6, 0],
+    [0.43, -1550, -30, -2, -2.4, 0],
+    [0.49, -2050, 50, -2, 3.4, 0],
+    [0.55, -2550, -40, -3, -3, 0],
+    [0.62, -3000, 0, -8, 0, 0],
+    [0.72, -3330, 0, -16, 0, 0],
+    [0.80, -3480, 0, -20, 0, 0],
+    [0.90, -3730, 0, -20, 0, 0],
+    [0.965, -4090, 0, -20, 0, 0],
+    [1.00, -4200, 0, -20, 0, 0],
+  ];
+  function spline(xs, ys) {
+    const n = xs.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    return x => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0; while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+  const xs = KF.map(k => k[0]);
+  let fz = spline(xs, KF.map(k => k[1]));
+  const fx = spline(xs, KF.map(k => k[2])), fy = spline(xs, KF.map(k => k[3]));
+  // how deep the last dolly goes depends on the screen: stop where the card is ~1.34 sheets wide, which is where the hero's sheet can take over.
+  // (1440x900 lands on the authored -4090; a phone stops well short instead of ending up inside the paper.)
+  function rail() {
+    const dEnd = 330 * K * P / (1.34 * sheetC.w), zEnd = Math.min(-3600, dEnd - P - 3488);
+    const zs = KF.map(k => k[1]), m = zs.length;
+    zs[m - 3] = lerp(zs[m - 4], zEnd, .407); zs[m - 2] = zEnd; zs[m - 1] = zEnd - 110;
+    fz = spline(xs, zs);
+  }
+  const fyaw = spline(xs, KF.map(k => k[4])), fpit = spline(xs, KF.map(k => k[5]));
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function camera(p) {
+    const walk = sstep(.21, .27, p) * (1 - sstep(.74, .8, p));
+    const z = fz(p);
+    const couch = portrait ? -(innerWidth < 600 ? 310 : 230) * sstep(.33, .37, p) * (1 - sstep(.405, .45, p)) : 0; // on a phone, slide left so the whole couch is in frame
+    // before anything happens the camera is a person standing in a corridor, not a tripod
+    const T = performance.now() / 1000, id = reduceMotion ? 0 : 1 - sstep(0, .05, p);
+    const x = fx(p) * (portrait ? 2 : 1) + couch + Math.sin(p * 83) * 3 * walk + Math.sin(T * .55) * 5 * id;
+    const y = fy(p) + Math.sin(p * 170) * 2.4 * walk + Math.sin(T * .8 + 1) * 2.6 * id;
+    const yaw = fyaw(p) * (portrait ? 1.4 : 1) + Math.sin(p * 61) * .16 * walk + Math.sin(T * .4 + 2) * .14 * id;
+    camX = x; camY = y; camZ = z; camYaw = yaw; camPit = fpit(p);
+    const rt = `rotateX(${fpit(p).toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg)`;
+    const wt = `translate3d(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px,${(-z).toFixed(2)}px)`;
+    for (const r of rigs) r.style.transform = rt;
+    for (const w of worlds) w.style.transform = wt;
+    return z;
+  }
+
+  /* ---------- depth: fade what the lens is about to pass, haze what is far ---------- */
+  function cull(cz) {
+    const sc = P / 900;
+    for (const b of bbs) {
+      const rel = b.z - cz, zf = b.zf * sc;
+      let o = (1 - sstep(zf - 90 * sc, zf, rel)) * b.mul;
+      if (o > 0) o *= clamp(1.1 - (-rel) / 9000, .5, 1);
+      if (Math.abs(o - b.o) > .008) {
+        b.o = o;
+        b.el.style.opacity = o.toFixed(2);
+        b.el.style.visibility = o < .02 ? 'hidden' : 'visible';
+      }
+      // SVG-internal animations repaint their whole billboard every frame: only let the ones near the lens move
+      const awake = b.o >= .02 && rel > -2400;
+      if (awake !== b.aw) { b.aw = awake; b.el.classList.toggle('still', !awake); }
+    }
+    // The wall is honest: it stays solid and in place until the doorway has grown past the edges of the frame, and only then is it
+    // dropped (it cannot be seen at that point). No dissolve, nothing passes through anything.
+    const d = cz + P - 200, side = (124 - Math.abs(camX)) * P / (HW * 1.06), top = (100 + camY) * P / (HH * 1.06);
+    const wallOff = d < Math.max(0, Math.min(side, top));
+    if (wallOff !== wallHidden) {
+      wallHidden = wallOff;
+      for (const e of wallEls) e.style.visibility = wallOff ? 'hidden' : 'visible';
+    }
+    // A slab of floor, ceiling or wall is drawn only while some part of it can actually reach the frame. Floor and walls run along the line of sight,
+    // so near the lens they are seen at a grazing angle and, past it, they are behind the camera: a layer that crosses the eye plane is projected badly
+    // and the compositor can drop tiles of it. Slabs are shorter than the nearest distance at which a surface can enter the frame, so no drawn slab
+    // ever crosses the eye plane. (.8 keeps a margin so a slab is already rastered when its first sliver slides into the frame.)
+    const eyeZ = cz + P, R = Math.PI / 180;
+    const tw = Math.tan(Math.atan(HW * 1.06 / P) + Math.abs(camYaw) * R), th = Math.tan(Math.atan(HH * 1.06 / P) + Math.abs(camPit) * R);
+    const dmin = { l: (900 + camX) / tw, r: (900 - camX) / tw, f: (300 - camY) / th, c: (420 + camY) / th };
+    for (const sb of slabs) {
+      const v = eyeZ - sb.z0 > (dmin[sb.k] || 0) * .8;
+      if (v !== sb.vis) { sb.vis = v; sb.el.style.visibility = v ? 'visible' : 'hidden'; }
+    }
+    const behind = cz < -1500;
+    if (behind !== doorGone) { doorGone = behind; for (const e of [leaf, leafb, ...reveal]) e.style.visibility = behind ? 'hidden' : 'visible'; }
+  }
+  let wallHidden = false, doorGone = false;
+
+  /* ---------- the beats: two voices, heard from the aisle ---------- */
+  const BEATS = [
+{{BEATS}}
+  ];
+  let beatIdx = -2, l0 = false, l1 = false;
+  function subtitles(p) {
+    let bi = -1;
+    for (let i = 0; i < BEATS.length; i++) if (p >= BEATS[i][0] && p < BEATS[i][1]) bi = i;
+    if (bi !== beatIdx) {
+      beatIdx = bi;
+      subEls[0].classList.remove('on'); subEls[1].classList.remove('on');   // a new beat, or none: whatever was said is gone, in either direction
+      l0 = l1 = false;
+      if (bi >= 0) { subEls[0].textContent = BEATS[bi][2][0]; subEls[1].textContent = BEATS[bi][2][1]; }
+    }
+    let a0 = false, a1 = false;
+    if (bi >= 0) { const [a, b] = BEATS[bi]; a0 = true; a1 = p > a + (b - a) * .34; }
+    if (a0 !== l0) { subEls[0].classList.toggle('on', a0); l0 = a0; }
+    if (a1 !== l1) { subEls[1].classList.toggle('on', a1); l1 = a1; }
+  }
+
+  /* ---------- everything that happens at a given moment ---------- */
+  let lastSec = -1, gone = false, lastSp = '';
+  function render(p) {
+    pin();
+    const cz = camera(p);
+    cull(cz);
+    // the door
+    const open = eio(clamp((p - .06) / .11));
+    const la = (open * 94).toFixed(2);
+    leaf.style.transform = `translate3d(-120px,-100px,188px) rotateY(${la}deg)`;
+    leafb.style.transform = `translate3d(-120px,-100px,188px) rotateY(${la}deg) translate3d(240px,0,0) rotateY(180deg)`;
+    const sp = (.25 + open * .75).toFixed(2);
+    if (sp !== lastSp) { lastSp = sp; stage.style.setProperty('--sp', sp); }
+    leaf.classList.toggle('still', open > .98);
+    bloom.style.opacity = (Math.sin(clamp((p - .05) / .2) * Math.PI) * .6).toFixed(3);
+    // someone crosses the aisle with a folder
+    if (runner) {
+      const rx = lerp(-340, 400, eio(clamp((p - .395) / .075)));
+      runner.el.style.transform = `translate3d(${(rx - 75).toFixed(1)}px,-80px,-1900px)` + (runner.lo ? ` scale(${runner.lo})` : '');
+      runner.mul = sstep(.385, .402, p) * (1 - sstep(.468, .488, p));
+    }
+    // the board draws its threads as we arrive; the name is still redacted until the cut
+    board.style.setProperty('--k', clamp((p - .6) / .2).toFixed(3));
+    // framing
+    const to = 1 - sstep(0, .045, p);
+    title.style.setProperty('--to', to.toFixed(3));
+    title.classList.toggle('live', to > .5);
+    title.inert = to < .2;
+    subtitles(p);
+    const s = Math.round(p * 40);
+    if (s !== lastSec) { lastSec = s; tc.textContent = '02:14:' + String(s).padStart(2, '0'); }
+    // the match cut: we push into the card until the paper fills the lens, and the hero's sheet is already there
+    const ho = sstep(.955, .972, p);
+    hero.style.setProperty('--ho', ho.toFixed(3));
+    hero.dataset.hid = ho < .02 ? '1' : '0';
+    stage.style.setProperty('--hf', (1 - sstep(.93, .955, p)).toFixed(3));   // the film's own controls leave before the page takes the frame, in either direction
+    stage.dataset.hand = p > .95 ? '1' : '0';
+    hero.inert = ho < .5;
+    {
+      // measure the card as the lens sees it, then put the hero's sheet on top of it; once the page owns the frame, let go of the lens
+      const e = eout(clamp((p - .972) / .028));
+      let sc = 1, tx = 0, ty = 0;
+      if (p > .93 && paper) {
+        const r = paper.getBoundingClientRect();
+        if (r.width > 1) {
+          const a = Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);               // the card is tilted 1deg: undo the box it inflates
+          const w = (r.width * c - r.height * sn) / (c * c - sn * sn);
+          sc = lerp(w / sheetC.w, 1, e);
+          tx = lerp(r.left + r.width / 2 - sheetC.x, 0, e);
+          ty = lerp(r.top + r.height / 2 - sheetC.y, 0, e);
+        }
+      }
+      heroInner.style.setProperty('--ss', sc.toFixed(4));
+      heroInner.style.setProperty('--sx', tx.toFixed(1) + 'px');
+      heroInner.style.setProperty('--sy', ty.toFixed(1) + 'px');
+    }
+    if (p >= .985 && !hero.classList.contains('go')) hero.classList.add('go');
+    root.classList.toggle('tour-on', p < .95);
+  }
+
+  /* ---------- scroll drives time; a little inertia so it feels filmed, not scrubbed ---------- */
+  const AUTO_MS = 60000;                    // the "Walk in" button plays the whole film in a minute
+  const VMAX = .22;                         // progress per second: only a violent flick is held back
+  let target = 0, cur = 0, raf = 0, lastT = 0, auto = null;
+  function pin() {
+    // the hero is pinned by CSS (position: sticky); all that is left here is hiding the film once the page has fully taken over
+    const g = scrollY > top0 + L + 12 && cur > .97;
+    if (g !== gone) { gone = g; stage.dataset.gone = g ? '1' : '0'; }
+  }
+  let jumped = false;
+  function readScroll() {
+    const t = clamp((scrollY - top0) / L);
+    if (Math.abs(t - target) > .15) jumped = true;      // a link, the scrollbar or End: cut there, do not glide through the film
+    target = t; pin();
+  }
+  function ui() {
+    pauseBtn.hidden = !auto;
+    pauseBtn.textContent = auto && auto.paused ? 'Resume' : 'Pause';
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(.08, (now - (lastT || now)) / 1000); lastT = now;
+    if (auto && !auto.paused) {
+      const t = clamp((now - auto.t0) / auto.dur), e = .72 * t + .28 * (t * t * (3 - 2 * t));
+      scrollTo({ top: top0 + lerp(auto.from, 1, e) * L, behavior: 'instant' });
+      readScroll(); cur = target;
+      if (t >= 1) { auto = null; ui(); }
+    } else {
+      const d = target - cur;
+      if (jumped) cur = target;
+      else if (scrollY > top0 + L + innerHeight * .25) cur = 1;     // the reader has left the film; do not make the page wait for the camera
+      else {
+        // Ease in and out like a dolly. The camera stays close behind the scroll position (a fraction of a second), so what is on screen always matches where the scrollbar is;
+        // VMAX only holds back a violent flick. Past the end the camera is let go quickly so the cut to the page is not left hanging.
+        const k = target > .999 ? 9 : 4.5, v = target > .999 ? d * k : clamp(d * k, -VMAX, VMAX);
+        cur += v * dt;
+      }
+      jumped = false;
+      if (Math.abs(target - cur) < .0002) cur = target;
+    }
+    render(cur);
+    if (cur !== target || (auto && !auto.paused)) raf = requestAnimationFrame(frame); else lastT = 0;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('scroll', () => { readScroll(); if (cur !== target || jumped) kick(); }, { passive: true });   // below the film nothing moves: do not redraw the scene for every scroll step
+
+  /* ---------- controls ---------- */
+  function play() {
+    const from = clamp((scrollY - top0) / L);
+    if (from > .995) return;
+    auto = { t0: performance.now(), from, dur: (1 - from) * AUTO_MS, paused: false };
+    ui(); kick();
+  }
+  function togglePause() {
+    if (!auto) return;
+    if (!auto.paused) { auto.paused = true; }
+    else { const from = clamp((scrollY - top0) / L); auto = { t0: performance.now(), from, dur: (1 - from) * AUTO_MS, paused: false }; }
+    ui(); kick();
+  }
+  function skip() {
+    auto = null; ui();
+    scrollTo({ top: top0 + L, behavior: 'instant' });
+    readScroll(); cur = target; render(cur); kick();
+    const h = $('#name'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  walkBtn.addEventListener('click', play);
+  skipBtn.addEventListener('click', skip);
+  pauseBtn.addEventListener('click', togglePause);
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, e => {
+    if (!auto) return;
+    if (e.target && e.target.closest && e.target.closest('.hud-b,.walk')) return;
+    auto = null; ui();
+  }, { passive: true }));
+
+  /* ---------- the standing camera breathes while the title is up (only while visible, and never when motion is reduced) ---------- */
+  let idleN = 0;
+  (function idleLoop() {
+    requestAnimationFrame(idleLoop);
+    if (reduceMotion || raf || auto || document.hidden || stage.dataset.active !== '1' || cur > .05 || (++idleN & 1)) return;
+    render(cur);
+  })();
+
+  /* ---------- keep it quiet when nobody can see it ---------- */
+  new IntersectionObserver(es => es.forEach(e => { stage.dataset.active = e.isIntersecting ? '1' : '0'; if (!e.isIntersecting) stale = true; })).observe(sec);
+
+  /* ---------- the compositor drops tiles of a scene this big while it is off screen, or mid-scroll, and can come back with the wall missing.
+     When the page has settled somewhere new, rebuild the layers once, in a single task, so nothing is ever painted half-made. ---------- */
+  let settleT = 0, builtAt = -1, stale = false;   // stale: the stage was off screen, so the compositor may have let go of its tiles
+  const rebuild = () => { vp.style.display = 'none'; void vp.offsetHeight; vp.style.display = ''; builtAt = cur; stale = false; };
+  addEventListener('scroll', () => {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      if (stage.dataset.active !== '1' || auto) return;
+      if (stale || builtAt < 0 || Math.abs(cur - builtAt) > .08 || (cur < .02 && builtAt >= .02)) rebuild();
+    }, 240);
+  }, { passive: true });
+
+  /* ---------- a far storm: strikes come at random, only while the camera is inside the room ---------- */
+  const rainPl = [...world.querySelectorAll('.pl-rain')];
+  let nextStrike = 0, wasIn = false;
+  function strike() {
+    // the fork shows in a window that is in front of the lens, not one already behind it
+    const eye = camZ + P, ahead = rainPl.map((e, i) => i).filter(i => { const d = eye - +rainPl[i].dataset.wz; return d > 500 && d < 2800; });
+    const k = ahead.length ? ahead[(Math.random() * ahead.length) | 0] : -1;
+    rainPl.forEach((e, i) => e.classList.toggle('hit', i === k));
+    stage.style.setProperty('--lp', (.75 + Math.random() * .25).toFixed(2));
+    stage.classList.remove('lg', 'th'); void stage.offsetWidth; stage.classList.add('lg');
+    setTimeout(() => stage.classList.remove('lg'), 1500);
+    setTimeout(() => { stage.classList.add('th'); setTimeout(() => stage.classList.remove('th'), 900); }, 1300 + Math.random() * 1700);   // the farther it was, the later the thunder
+  }
+  if (!reduceMotion) setInterval(() => {
+    const inRoom = cur > .14 && cur < .8 && stage.dataset.active === '1' && !document.hidden && !(auto && auto.paused), now = performance.now();
+    if (!inRoom) { wasIn = false; return; }
+    if (!wasIn) { wasIn = true; nextStrike = now + 2800 + Math.random() * 1800; return; }
+    if (now >= nextStrike) { strike(); nextStrike = now + 8000 + Math.random() * 7000; }
+  }, 500);
+
+  /* ---------- lifecycle ---------- */
+  let rz = 0;
+  const relayout = () => { clearTimeout(rz); rz = setTimeout(() => { layout(); readScroll(); cur = target; render(cur); }, 80); };
+  addEventListener('resize', relayout);
+  layout(); readScroll(); cur = target; render(cur); kick();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { layout(); readScroll(); cur = target; render(cur); });
+  addEventListener('load', () => { layout(); readScroll(); cur = target; render(cur); });
+
+  window.PJTour = {
+    endY: () => top0 + L,
+    p: () => cur,
+    snap: p => { auto = null; scrollTo({ top: top0 + clamp(p) * L, behavior: 'instant' }); readScroll(); cur = target; render(cur); },
+    play, skip,
+  };
+}
+})();

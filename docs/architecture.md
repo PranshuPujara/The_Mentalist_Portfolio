@@ -1,0 +1,128 @@
+# Architecture
+
+For people who want to change the code, not just the content. If you only want your own portfolio, you do not need this page: [Make it yours](make-it-yours.md) is enough.
+
+Contents: [How a build works](#how-a-build-works) · [Files](#files) · [The film](#the-film) · [Rendering rules](#rendering-rules) · [Fitting text](#fitting-text) · [Adding an exhibit kind](#adding-an-exhibit-kind) · [Changing the number of cases](#changing-the-number-of-cases) · [Testing a change](#testing-a-change)
+
+---
+
+## How a build works
+
+```
+profile.json ──► validate.py ──► build.py ──► dist/index.html
+                  (plain-English        │         dist/stats.json
+                   errors)              │
+        content.py (loads, helpers)     ├─ gen.py          ledger, toolkit, rooms, screenshot exhibit, hand-drawn exhibits
+        metrics.py (text widths)        ├─ tour_scene.py   the film's room, figures, whiteboard (SVG)
+                                        ├─ tour_art.py     the film's props and monitors (SVG)
+                                        └─ src/            body.html, *.css, *.js, three fonts
+```
+
+1. `content.py` loads `profile.json` (or the file given with `--profile`).
+2. `validate.py` checks it and returns errors and warnings. The build stops on errors.
+3. `build.py` asks the generators for each piece of HTML and SVG, then fills the `{{...}}` markers in `src/body.html` with them. The scripts in `src/` get the same treatment for the few values they need (`{{TITLES}}`, `{{LIKES}}` in `main.js`, `{{BEATS}}` in `tour.js`).
+4. Styles, scripts and fonts (as base64) are placed into one HTML file, so the page has no network dependencies.
+5. `dist/stats.json` is written as the starting figures. `scripts/fetch_stats.py` may overwrite it with live ones afterwards.
+
+The build uses **only the Python standard library**, which is deliberate: anyone can run it in seconds with nothing installed. Please keep it that way.
+
+The build is **deterministic**: the same `profile.json` produces a byte-identical page, on Python 3.11, 3.12 and 3.13. Every random-looking detail (the storm's bolt shapes, the pattern on the commits monitor, the scatter on the exhibits) comes from a fixed seed. That makes `diff` a reliable way to see exactly what a change did.
+
+## Files
+
+| File | Role |
+|---|---|
+| `profile.json` | All personal content. The only file a user edits. |
+| `profile.schema.json` | JSON Schema for editor autocomplete. The authoritative checks are in `validate.py`; keep the two in step when you add a field. |
+| `build.py` | Entry point and page assembly. Also holds the three hand-drawn exhibits' wrappers and the film's dialogue timing (`BEAT_TIMES`). |
+| `validate.py` | Every rule about `profile.json`, with messages written for someone who has never seen the code. |
+| `content.py` | Loading, HTML escaping (`esc`, `xesc`), the `[[ ]]` and `==` markers, placeholder detection. |
+| `gen.py` | Page sections drawn in HTML and SVG: the three exhibits' art, the evidence ledger and its gauges, the toolkit, the memory-palace rooms, the screenshot exhibit. |
+| `tour_scene.py`, `tour_art.py` | The film's room: walls, props, figures, windows, whiteboard, monitors. All SVG strings. |
+| `metrics.py` | Advance widths of the typefaces, so the build can fit text without a font library. |
+| `src/body.html` | Page markup. Plain text except for `{{MARKERS}}`. |
+| `src/style.css`, `rooms.css`, `tour.css` | Styles. Design tokens are the variables at the top of `style.css`; the dark palette is `DARK` in `build.py`. |
+| `src/main.js` | The page: scroll reveals, the red thread down the page, exhibits, filters, live figures, the closing cold read. |
+| `src/tour.js` | The film: camera, scroll scrubbing, subtitles, the storm, the hand-off into the page. |
+| `scripts/fetch_stats.py` | Live Codeforces and LeetCode figures. |
+| `scripts/screenshots.py` | Pictures of the film and every section, for looking at a change. |
+
+## The film
+
+The film is a 3D room built from CSS, driven by scroll position.
+
+- **A virtual canvas** of 1440 by 900 is scaled to cover the whole window by a factor `K` (the film is full-bleed: there are no letterbox bars). Inside it, `.cam` sets the perspective, `.rig` carries the camera and `.world` moves in the opposite direction to it. Three stacked camera layers (the room's shell, its props, and the front layer) share one camera.
+- **The camera path** is a list of keyframes, `KF`, each `[progress, z, x, y, yaw, pitch]`, joined by monotone cubic splines so the motion eases without overshooting. Scroll position becomes `progress` from 0 to 1.
+- **Pace.** The film spans `--tl` viewport heights of scrolling (`src/tour.css`, currently 1000, so about nine screens of scrolling) and the "Walk in" button plays it in `AUTO_MS` (60 s, in `src/tour.js`). The camera eases toward the scroll position with a lag of a fraction of a second, so what is on screen always matches the scrollbar; `VMAX` (0.22 of the film per second) only holds back a violent flick. Do not make the camera much slower than the scroll: if it trails far behind, a visitor can scroll out of the film while it is still mid-scene. Jumps (an anchor link, dragging the scrollbar, the End key) cut straight there. To make the film slower or faster, change `--tl` and `AUTO_MS`.
+- **Dialogue** is timed in fractions of that same progress (`BEAT_TIMES` in `build.py`); the words are from `profile.json`.
+- **The hand-off.** The last keyframes land on the whiteboard's miniature of the hero sheet. `tour.js` measures the real hero in the page and moves the miniature's text and redaction bars to match, so the cut from drawing to page is invisible. The build draws the bars at the 1440-pixel width using `metrics.py`; the script corrects them at runtime for the real window.
+- **Skipping.** The film is hidden for visitors who prefer reduced motion, and is never started when the address has a `#section`. A visible "Skip to the file" button ends it.
+- **The testing hooks.** `PJTour.snap(p)` jumps to progress `p` (0 to 1), and `PJTour.p()` reports where the camera really is. `scripts/screenshots.py` uses both.
+
+## Rendering rules
+
+These are not style preferences. Each one was learned by breaking something, usually something that looked fine on a developer laptop and fell apart on a different screen or at a particular scroll position. Please do not undo them without testing fast scrolling in and out of the film at several window sizes and pixel densities.
+
+1. **No `mix-blend-mode` and no `backdrop-filter` inside the 3D scene.** Chrome's compositor can drop whole layers when they are combined with 3D transforms: walls vanish mid-scroll. Soft light and glass effects in the room are drawn with plain opacity and gradients.
+2. **Every layer is a whole number of pixels.** A layer with a fractional size (a height of 321.43 px, say) can permanently lose rendered tiles at certain scales, which looks like missing rectangles of wall or floor. The room's large surfaces are therefore cut into **slabs** with integer sizes, then scaled to their exact intended size with a non-uniform `scale()`, with the inverse scale applied to their contents. If you add a large surface, do the same.
+3. **Large surfaces share one drawing.** Each wall, floor and ceiling is a hidden `<g>` of SVG, referenced with `<use>` by every slab that shows part of it, rather than drawn again per slab. This keeps memory low.
+4. **Slabs are culled.** On every frame, each slab's distance from the camera is compared against the camera's view cone; slabs that cannot be seen are switched off. Without this, a fast scroll can exhaust the GPU's tile memory.
+5. **Resolution adapts.** `tour.js` chooses a density tier from the device pixel ratio and memory (`navigator.deviceMemory`) and renders flats at a lower resolution on small budgets. Phones and 4K screens get less than a laptop.
+6. **The room is rebuilt when scrolling stops.** About 240 ms after the last scroll event, if the camera has moved far enough, the film layer is briefly hidden and shown again in one task, which makes the browser rasterise it fresh. This recovers from the cases above on devices where a tile has gone missing anyway, and is what makes scrolling out of the film and back in safe.
+7. **Animate opacity and transform only.** The storm in the windows is opacity-only, never more than three flashes a second, and is scheduled from JavaScript: it runs only while the camera is inside the room and the page is visible.
+
+If you see a rectangle of wall, floor or ceiling that is missing or black after a fast scroll, suspect rule 2 first.
+
+## Keeping the page itself smooth
+
+The same care applies to the page below the film, where most visitors spend their time. The rules that keep it from stuttering when scrolled:
+
+1. **Pin with CSS, not with script.** The hero sits over the film for the film's last tenth with `position: sticky` (`.hero-pin` in `src/tour.css`). Setting a transform from a scroll handler lags the browser's own scrolling by a frame and shows as shaking.
+2. **Switch the film off when it is finished.** Once the page has taken over, `.stage[data-gone="1"]` uses `content-visibility: hidden`, so the hidden film's animations stop restyling the whole page on every frame and its layers release GPU memory. It switches back on, behind the opaque hero, before a visitor can scroll back to it.
+3. **Never write a custom property to a big element on every frame.** CSS variables are inherited, so setting one on `.hero` restyles everything inside it. The pointer-following lamp and the sheet's parallax write to the two small elements that move (`.wall`, `.sheet`) and use transforms, so a mouse moving over the hero costs a compositor update, not a repaint of the whole hero.
+4. **No blend modes on the page-wide grain.** It is a plain overlay. A full-window `mix-blend-mode` forces the page to be composited as a group on every scroll frame.
+5. **Redraw only what changes.** The red thread is drawn in one piece per stretch between pins, so only the stretch being drawn repaints. The scroll handler does no work when the film is not moving.
+6. **Measure before and after.** In Chrome DevTools, record a Performance trace while scrolling the page: long "Recalculate style" or "Layout" bars on every frame mean something is writing styles it should not.
+
+## Fitting text
+
+The whiteboard, the monitors and the hero miniature are drawn as SVG during the build, so the build has to know how wide a piece of text will be. Browsers do that at run time; Python has no font library in its standard library.
+
+`metrics.py` holds the advance width of every printable character in the two typefaces involved, taken from the font files once. `metrics.width(text, face, size)` measures a string and `metrics.fit(text, face, size, max_width)` returns the largest size no bigger than `size` that fits. Kerning is ignored, so a measurement is within about 1 percent of the browser's, which is why callers leave a little room.
+
+If you change the fonts in `src/`, regenerate the tables. The fonts' own metadata gives the widths: with `fontTools`, read each glyph's advance from `hmtx`, divide by `unitsPerEm`, and write the results into `metrics.py`.
+
+## Adding an exhibit kind
+
+An exhibit is the picture beside a project. `"card"` (a screenshot) works for anyone; the three hand-drawn ones belong to the original projects. To add another that a case can choose:
+
+1. **Draw it** as a function in `gen.py` that returns SVG or HTML, in the same style as `gen.forge()` or `gen.crash()`.
+2. **Wrap it** in `build.py`: add `exhibit_<name>()` that returns a `<figure class="exhibit" id="ex-<name>">` around it, and register it in `SAMPLE_EXHIBITS`.
+3. **Allow it** in `validate.py`: add the name to `SAMPLE_EXHIBITS` there, and to the `enum` of `exhibit` in `profile.schema.json`.
+4. **Animate it** (optional) by adding a key with the same name to `onStep` in `src/main.js`. That function runs when the visitor scrolls to each of the case's findings, with the finding's index. `main.js` must tolerate the exhibit being absent: a page that uses other exhibits does not contain this one, so look it up and check for `null` before using it (see how `ex2` and `ex3` are handled).
+5. **Check** that a profile using it and a profile not using it both build and run without console errors.
+
+## Changing the number of cases
+
+Three is built into the design, and changing it touches several places, so it is not a setting. If you decide to do it anyway, these are the places that assume three:
+
+- `CASE_COUNT` in `validate.py` and the `minItems` / `maxItems` of `cases` in the schema;
+- the three pinned tags on the first screen (`{{TAGS}}` and the `.tags` styles in `style.css`);
+- the three case cards on the whiteboard, each with a fixed position, in `tour_scene.py`, and the lines of the camera path that visit them in `tour.js`;
+- the hero thread that connects the tags to the cases in `main.js`;
+- the project filter buttons under the toolkit and the `data-c` values on its items;
+- the closing cold read in `main.js`, which names the case a visitor stayed on longest.
+
+## Testing a change
+
+There is no test framework; the checks are the ones a reader would make.
+
+1. **It builds, twice.** Both `python3 build.py` and `python3 build.py --profile examples/mira/profile.json --out /tmp/example` finish without errors. The second proves nothing is hard-wired to the original author. Pull requests run both automatically.
+2. **Nothing leaks.** The example's page must contain none of the original author's text:
+   ```sh
+   grep -i -e pranshu -e pujara -e nirma /tmp/example/index.html   # should print nothing
+   ```
+3. **Look at it.** `python3 scripts/screenshots.py` for the desktop frames and `--size 390x844` for a phone. Check the console line it prints, and that "page wider than the window" says no.
+4. **Scroll like a person, and like an impatient one.** Scroll the film top to bottom slowly (it should take well over ten seconds); flick it quickly; scroll all the way in, then all the way out, then back in. Anything missing or black is a rendering-rule bug.
+5. **Reduced motion.** With the operating system's reduced-motion setting on, the film should not appear and the page should be complete.
+6. **A diff check, for a refactor.** If you changed code but meant no change to the output, build before and after and compare: the two `index.html` files should be byte-identical (`cmp a/index.html b/index.html`).

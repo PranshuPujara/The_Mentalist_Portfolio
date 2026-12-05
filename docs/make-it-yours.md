@@ -4,6 +4,8 @@ This guide takes you from "I like this" to your own portfolio on your own addres
 
 You change **one file**, `profile.json`, plus a few screenshots. You do not need to edit HTML, CSS or JavaScript, and keeping it that way is what makes it easy to pull in improvements from the original later.
 
+**Fastest: let an AI assistant do it.** The [README](../README.md#make-it-yours-in-one-prompt) has a prompt you paste into any coding assistant; it interviews you and fills in `profile.json` for you. This guide is the manual version, and what the assistant follows.
+
 Two routes, same result:
 
 - **[Route A: in the browser](#route-a-in-the-browser)**. Nothing to install. Good if you have never used git on your own computer.
@@ -142,7 +144,7 @@ The film is nine exchanges. Each is two lines: a question from one agent and an 
 
 The original uses this arc, which works for anyone:
 
-1. Who opened the file? *(keep as is)*
+1. What do we got? *(a stock opener: keep it or write your own)*
 2. Whose is it? Your name, your stage.
 3. What do you do? Your field, where.
 4. Is the subject awake? *(a joke about thinking: keep or rewrite)*
@@ -150,7 +152,7 @@ The original uses this arc, which works for anyone:
 6. What are your ratings or credentials?
 7. Anything out in the open? Open source, publications.
 8. Are you ranked? A competition, a placing.
-9. So what did you build? *(points at the board: keep)*
+9. So what did you build? *(points at the board: keep the idea, change the words if you like)*
 
 Keep each line under 60 characters. Longer ones wrap to two lines on a phone, and the build warns you. The em dash at the start of each line is part of the style; keep it.
 

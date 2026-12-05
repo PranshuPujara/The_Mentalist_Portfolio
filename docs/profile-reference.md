@@ -13,7 +13,7 @@ Two small markers work inside some text:
 | Marker | Where | Effect |
 |---|---|---|
 | `==a phrase==` | `subject.words` | Highlighter-pen emphasis. |
-| `[[70+]]` | `cases[].finds` | The number counts up from zero when it scrolls into view. Works with a `#` in front (`[[#12]]`), a `+` after, or commas (`[[2,400]]`). Anything that is not a plain number is just made bold. |
+| `[[70+]]` | `cases[].finds` | The number counts up from zero when it scrolls into view. Works with a `#` in front (`[[#12]]`), a `+` after, or commas (`[[2,400]]`). Anything that is not a plain number (`[[91%]]`, `[[2nd]]`) is just made bold and shown as written. |
 
 Contents: [person](#person) · [handles](#handles) · [sync](#sync) · [site](#site) · [hero](#hero) · [subject](#subject) · [cases](#cases) · [toolkit](#toolkit) · [ledger](#ledger) · [palace](#palace) · [fieldNotes](#fieldnotes) · [tour](#tour)
 
@@ -25,7 +25,7 @@ Who you are and how to reach you.
 
 | Field | Required | What it does |
 |---|---|---|
-| `first` | yes | First line of the big headline on the first screen. It is set in capitals at a very large size, so it must fit on one line: about 9 capital letters. The build measures it and refuses names that would overflow. |
+| `first` | yes | First line of the big headline on the first screen. It is set in capitals at a very large size, so it must fit on one line: about 9 or 10 average-width capital letters (an `I` is narrow, a `W` is wide). The build measures it and refuses names that would overflow. |
 | `last` | yes | Second line of the headline. Same limit. If you go by one name, put a short word of your own on the second line. |
 | `initials` | yes | Two or three letters for the round badge in the navigation bar and the browser-tab icon. |
 | `email` | no | Shown under the contact buttons and used for the Email button. Empty hides both. |
@@ -80,7 +80,7 @@ The "Subject" section: your dossier, and a paragraph in your own words.
 |---|---|
 | `lede` | One sentence under the section title. |
 | `filedBy` | A typed line above the dossier. **Mind the pronoun**: "as filed by the subject himself / herself / themself". |
-| `fields` | The dossier rows, top to bottom. 4 to 8 reads best. Each row is `{ "label": "...", "value": "..." }`. |
+| `fields` | The dossier rows, top to bottom. 4 to 8 reads best (the validator warns outside that range). Each row is `{ "label": "...", "value": "..." }`. |
 | `fields[].circle` | Optional. A piece of `value` to circle in red ink, such as a grade. It must appear inside `value`. |
 | `fields[].note` | Optional. A handwritten word after the circled value (`"noted."`). |
 | `words` | A paragraph in your own words. Wrap a phrase in `==` to highlight it. |
@@ -126,7 +126,7 @@ Your skills, grouped. 1 to 6 groups, and a visitor can filter them by project.
 
 | `kind` | Fields | What is drawn |
 |---|---|---|
-| `leetcode` | `rating`, `topPercent` | A rating and a percentile bar. `topPercent` is the share of rated users above you: `13.47` means the top 13.47 percent. One row at most. |
+| `leetcode` | `rating`, `topPercent` | A rating and a percentile bar. `topPercent` is the share of rated users above you: `13.47` means the top 13.47 percent. One row at most. **If you do not know your percentile, do not guess one: leave this row out and use a `stat` row instead** (`value`, `label`, `note`), for example `"value": "1892", "label": "LeetCode contest rating"`. |
 | `codeforces` | `rating` | A rating on a band gauge. Bands and titles (Newbie to Legendary Grandmaster) are worked out from the rating. One row at most. |
 | `codechef` | `peak` | Your peak rating on a star-band gauge. One row at most. |
 | `rank` | `value`, `rank`, `of`, `label`, `note` | A placing: `rank` out of `of`, drawn as a bar. `value` is the headline as shown, such as `"#14"`. |

@@ -129,7 +129,7 @@ def validate(P, base_dir, strict=False):
             need(f"subject.{k}", subj.get(k), "str")
         fl = subj.get("fields")
         if need("subject.fields", fl, "list"):
-            if not 3 <= len(fl) <= 9:
+            if not 4 <= len(fl) <= 8:
                 W("subject.fields: between 4 and 8 rows reads best.")
             for i, f in enumerate(fl):
                 if not (isinstance(f, dict) and _is_str(f.get("label")) and _is_str(f.get("value"))):

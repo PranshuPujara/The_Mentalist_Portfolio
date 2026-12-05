@@ -145,7 +145,7 @@
     "city": "OSLO",
     "summary": "Mira Okafor, a backend engineer, 600 problems solved, 40 contests, LeetCode 2010, Codeforces 1650, CodeChef 1830, and a regional contest rank of 14 out of 220.",
     "dialogue": [
-      ["— Who opened the file?", "— Nobody. It was open when we got here."],
+      ["— What do we got?", "— A file left open on the table. Nobody around."],
       ["— So whose is it?", "— Mira Okafor. Backend engineer."],
       ["— Where does she work?", "— Routing and scheduling. Oslo."],
       ["— Is she asleep?", "— She is thinking. It looks the same."],

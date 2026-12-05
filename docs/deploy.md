@@ -44,6 +44,8 @@ You do **not** need a `CNAME` file in the repository: when a workflow publishes 
 
 The evidence section can show your **current** LeetCode and Codeforces ratings instead of the ones you typed. The page works without this: it shows the figures in `profile.json`, labelled as hand-checked. With it, they update on their own and say how fresh they are.
 
+**No live figures wanted?** Leave all three `handles` empty (`""`). Nothing is then fetched, by the workflow or by a visitor's browser (also set `sync.directCodeforces` to `false` to be explicit), and the figures are simply the ones you typed into the `ledger`. `sync.deductions: false` also hides the small handwritten "observed" and "deduced" notes.
+
 **What you need:** your handles in `handles` (the `codechef` handle is only used for a link), and the `leetcode` and `codeforces` rows in `ledger`.
 
 **How the figures reach the page:**

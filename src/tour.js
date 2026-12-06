@@ -27,7 +27,10 @@
     const leaf = $('#leaf'), shades = [...$('#leaf').querySelectorAll('.shade')], leafb = $('#leafb'), wallEls = [...stage.querySelectorAll('.pl-door,.pl-dwfx,.pl-corr')], slabs = [...stage.querySelectorAll('.slab')].map(el => ({ el, z0: +el.dataset.z0, k: el.dataset.k || '', vis: true })), reveal = [...world.querySelectorAll('.pl-jb')], board = $('#board'), paper = $('#subj-paper');
 
     /* ---------- the set: everything that has a depth and should fade as the lens passes it ---------- */
-    const bbs = [...world.querySelectorAll('.bb,.mote')].map(el => ({ el, z: +el.dataset.z, zf: +el.dataset.zf, mul: 1, o: -1, id: el.id }));
+    const bbs = [...world.querySelectorAll('.bb,.mote')].map(el => {
+      const m = /translate3d\(\s*(-?[\d.]+)px/.exec(el.style.transform || ''), w = parseFloat(el.style.width);
+      return { el, z: +el.dataset.z, zf: +el.dataset.zf, mul: 1, o: -1, id: el.id, mote: !el.classList.contains('bb'), x0: m && w ? +m[1] : NaN, x1: m && w ? +m[1] + w : NaN };
+    });
     /* GPU memory is what this scene runs out of, and a Retina screen rasters every layer at 2x2. The cut-outs are never shown larger than about
        0.8x of their authored size, so on dense screens draw them at 3/4 size and let the compositor scale them up: same picture, 45% fewer pixels. */
     const dpr = window.devicePixelRatio || 1, mem = navigator.deviceMemory || 8;
@@ -205,11 +208,19 @@
 
     /* ---------- depth: fade what the lens is about to pass, haze what is far ---------- */
     function cull(cz) {
-      const sc = P / 900;
+      const sc = P / 900, R = Math.PI / 180;
+      // how wide the view is at depth: a cut-out is only allowed to fade once its near edge has left the frame (a person never turns see-through while she can still be seen)
+      const tw = Math.tan(Math.atan(HW * 1.06 / P) + Math.abs(camYaw) * R), th = Math.tan(Math.atan(HH * 1.06 / P) + Math.abs(camPit) * R);
       for (const b of bbs) {
-        const rel = b.z - cz, zf = b.zf * sc;
-        let o = (1 - sstep(zf - 90 * sc, zf, rel)) * b.mul;
-        if (o > 0) o *= clamp(1.1 - (-rel) / 9000, .5, 1);
+        const rel = b.z - cz;
+        let zf = b.zf * sc, span = 90 * sc;
+        if (b.x1 === b.x1) {                                     // known width: find the depth at which its inner edge leaves the frame
+          const d0 = b.x0 - camX, d1 = b.x1 - camX, din = d0 > 0 ? d0 : d1 < 0 ? -d1 : 0;
+          const exit = clamp(P - din / tw, 150 * sc, 780 * sc);
+          if (exit > zf - span) { zf = exit + 50 * sc; span = 50 * sc; }
+        }
+        let o = (1 - sstep(zf - span, zf, rel)) * b.mul;
+        if (o > 0 && b.mote) o *= clamp(1.1 - (-rel) / 9000, .5, 1);   // only the dust thins with distance; people and furniture stay solid
         if (Math.abs(o - b.o) > .008) {
           b.o = o;
           b.el.style.opacity = o.toFixed(2);
@@ -231,8 +242,7 @@
       // so near the lens they are seen at a grazing angle and, past it, they are behind the camera: a layer that crosses the eye plane is projected badly
       // and the compositor can drop tiles of it. Slabs are shorter than the nearest distance at which a surface can enter the frame, so no drawn slab
       // ever crosses the eye plane. (.8 keeps a margin so a slab is already rastered when its first sliver slides into the frame.)
-      const eyeZ = cz + P, R = Math.PI / 180;
-      const tw = Math.tan(Math.atan(HW * 1.06 / P) + Math.abs(camYaw) * R), th = Math.tan(Math.atan(HH * 1.06 / P) + Math.abs(camPit) * R);
+      const eyeZ = cz + P;
       const dmin = { l: (900 + camX) / tw, r: (900 - camX) / tw, f: (300 - camY) / th, c: (420 + camY) / th };
       for (const sb of slabs) {
         const v = eyeZ - sb.z0 > (dmin[sb.k] || 0) * .8;

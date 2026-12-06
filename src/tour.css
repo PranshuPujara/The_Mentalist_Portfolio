@@ -1,7 +1,7 @@
 /* ================================================================ the walk-in
    A scroll-scrubbed camera move through a paper-diorama case room (CSS 3D), ending on the board and cutting into the hero. */
 .tour{display:none}
-.has-tour{--tl:1250;--pin:calc((var(--tl) - 100) * .1vh);--pin:calc((var(--tl) - 100) * .1svh)}
+.has-tour{--tl:1700;--pin:calc((var(--tl) - 100) * .1vh);--pin:calc((var(--tl) - 100) * .1svh)}
 .has-tour .tour{display:block;position:relative;height:calc(var(--tl) * 1vh);height:calc(var(--tl) * 1svh)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#090504;z-index:1;color:var(--cream);isolation:isolate}
 /* once the page has taken over the film is switched off, not just hidden: its animations kept the browser restyling and re-laying-out the whole page on every frame (about a fifth of the main thread, at rest), and its layers kept GPU memory */

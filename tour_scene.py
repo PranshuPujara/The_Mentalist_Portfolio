@@ -108,14 +108,6 @@ def cl_map():
     return svg(w, h, s), w, h
 
 
-def cl_runner():
-    w, h = 150, 380
-    s = A.floor_shadow(75, h - 6, 52, 7)
-    folder = '<g class="folder"><rect x="38" y="194" width="52" height="64" fill="#d9c79a" stroke="#0008" stroke-width="1.5" transform="rotate(-6 64 226)"/><path d="M44 206h40M44 216h34" stroke="#6a5a30" stroke-width="2" transform="rotate(-6 64 226)"/></g>'
-    s += at(A.stand(75, 372, "navy", "#1d130e", "pony", "#9a6c52", "#17151a", pose="hold", walk=True, cls="an-bob", prop=folder), 75, 372, 0.9)
-    return svg(w, h, s), w, h
-
-
 def cl_lead():
     w, h = 220, 380
     s = A.floor_shadow(110, h - 6, 70, 8)
@@ -827,7 +819,7 @@ def rain_planes():
 PLACE = [
     (cl_cabs, -350, -250, ""), (cl_plant, 345, -330, ""),
     (cl_analyst, -470, -540, "who-analyst"), (cl_phone, 470, -820, "who-phone"),
-    (cl_cooler, -780, -980, ""), (cl_table, -520, -1540, "who-table"),
+    (cl_cooler, 780, -980, ""), (cl_table, -520, -1540, "who-table"),
     (cl_coat, 335, -1130, ""), (cl_tech, 490, -1560, "who-tech"),
     (cl_reader, -480, -2000, "who-reader"), (cl_rolling, 470, -2330, "who-rolling"),
     (cl_map, -500, -2700, "who-map"), (cl_lean, 345, -3060, "who-lean"),
@@ -868,12 +860,12 @@ def tour_html():
     # the board, a little proud of the wall
     bsvg = board()
     world.append(_pl("pl-board", bsvg, 1200, 760, f"translate3d(-600px,-400px,{Z_FAR+12}px)", 'id="board" style="--k:0"'))
+    # what she walks past on the way to the couch must stay solid until it has left the frame, not dissolve beside her
+    KEEP = {cl_analyst: 820, cl_cooler: 820}
     for fn, x, z, cls in PLACE:
         s_, w, h = fn()
-        world.append(_bb(s_, w, h, x, z, cls=cls))
-    # runner and the one at the board
-    s_, w, h = cl_runner()
-    world.append(_bb(s_, w, h, -420, -1900, cls="who-runner", ident="runner", zf=420))
+        world.append(_bb(s_, w, h, x, z, cls=cls, zf=KEEP.get(fn), ident="seat" if fn is cl_analyst else ""))
+    # the one at the board
     s_, w, h = cl_lead()
     world.append(_bb(s_, w, h, 690, -3440, cls="who-lead", ident="lead", zf=420))
     # the monitor on its bracket, and the paper plane

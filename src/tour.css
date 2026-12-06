@@ -1,178 +1,1180 @@
 /* ================================================================ the walk-in
    A scroll-scrubbed camera move through a paper-diorama case room (CSS 3D), ending on the board and cutting into the hero. */
-.tour{display:none}
-.has-tour{--tl:1700;--pin:calc((var(--tl) - 100) * .1vh);--pin:calc((var(--tl) - 100) * .1svh)}
-.has-tour .tour{display:block;position:relative;height:calc(var(--tl) * 1vh);height:calc(var(--tl) * 1svh)}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#090504;z-index:1;color:var(--cream);isolation:isolate}
+.tour {
+  display: none
+}
+
+.has-tour {
+  --tl: 1700;
+  --pin: calc((var(--tl) - 100) * .1vh);
+  --pin: calc((var(--tl) - 100) * .1svh)
+}
+
+.has-tour .tour {
+  display: block;
+  position: relative;
+  height: calc(var(--tl) * 1vh);
+  height: calc(var(--tl) * 1svh)
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #090504;
+  z-index: 1;
+  color: var(--cream);
+  isolation: isolate
+}
+
 /* once the page has taken over the film is switched off, not just hidden: its animations kept the browser restyling and re-laying-out the whole page on every frame (about a fifth of the main thread, at rest), and its layers kept GPU memory */
-.stage[data-gone="1"]{visibility:hidden;content-visibility:hidden}
+.stage[data-gone="1"] {
+  visibility: hidden;
+  content-visibility: hidden
+}
+
 /* The film is shown once it has been laid out and drawn for the first time (class "ready", set by tour.js). Without this the first frame is half built: no floor yet, the menu still showing. */
-.has-tour .stage:not(.ready){opacity:0;animation:stageIn .01s 3s forwards}
-.has-tour .stage.ready{transition:opacity .45s var(--ease)}
-@keyframes stageIn{to{opacity:1}}
-.vp{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;transform:scale(var(--k,1));--P:900px}
-.cam{position:absolute;inset:0;perspective:var(--P);perspective-origin:50% 50%}
-.rig{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50% var(--P);will-change:transform}
-.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform;transform:translate3d(0,-6px,-470px)}
+.has-tour .stage:not(.ready) {
+  opacity: 0;
+  animation: stageIn .01s 3s forwards
+}
+
+.has-tour .stage.ready {
+  transition: opacity .45s var(--ease)
+}
+
+@keyframes stageIn {
+  to {
+    opacity: 1
+  }
+}
+
+.vp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 900px;
+  margin: -450px 0 0 -720px;
+  transform: scale(var(--k, 1));
+  --P: 900px
+}
+
+.cam {
+  position: absolute;
+  inset: 0;
+  perspective: var(--P);
+  perspective-origin: 50% 50%
+}
+
+.rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50% var(--P);
+  will-change: transform
+}
+
+.world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: translate3d(0, -6px, -470px)
+}
+
 /* three stacked stages share one camera: the shell, the things in it, and the door wall. Keeping them in separate 3D contexts stops the compositor mis-sorting planes that touch. */
-.world>*{position:absolute;left:0;top:0;transform-origin:0 0}
-.pl svg,.bb svg{display:block;overflow:visible}
-.bb{will-change:opacity}
-.spill{opacity:.25}
-.pl-leaf{backface-visibility:hidden}
-.bb.still *,.pl-leaf.still *{animation-play-state:paused!important}
+.world>* {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0
+}
+
+.pl svg,
+.bb svg {
+  display: block;
+  overflow: visible
+}
+
+.bb {
+  will-change: opacity
+}
+
+.spill {
+  opacity: .25
+}
+
+.pl-leaf {
+  backface-visibility: hidden
+}
+
+.bb.still *,
+.pl-leaf.still * {
+  animation-play-state: paused !important
+}
+
 /* light from the room: a wash around the door, the IN SESSION lamp, and the sconces. Opacity only, so they cost nothing to animate. */
-.lo{position:absolute;left:0;top:0;transform-origin:0 0}
-.dw-wash{position:absolute;width:1800px;height:1000px;background:radial-gradient(ellipse at 50% 56%,rgba(255,207,138,.5),rgba(240,168,80,.16) 38%,transparent 68%);opacity:.225;pointer-events:none}
-.dw-lamp,.dw-sc{position:absolute;pointer-events:none}
-.dw-lamp{width:244px;height:72px;background:radial-gradient(ellipse,rgba(255,226,170,.7),rgba(255,180,90,0) 72%);animation:lampf 9s steps(1) infinite}
-.dw-sc{width:420px;height:520px;background:radial-gradient(ellipse,rgba(255,214,150,.38),transparent 68%);animation:scf 7s steps(1) infinite}
-.dw-sc2{animation-delay:-3.1s}
-@keyframes lampf{0%,100%{opacity:1}41%{opacity:.62}42%{opacity:1}43%{opacity:.7}44%{opacity:1}78%{opacity:.85}}
-@keyframes scf{0%,100%{opacity:1}55%{opacity:.8}56%{opacity:1}90%{opacity:.9}}
-.pl-board svg{overflow:hidden}
+.lo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0
+}
+
+.dw-wash {
+  position: absolute;
+  width: 1800px;
+  height: 1000px;
+  background: radial-gradient(ellipse at 50% 56%, rgba(255, 207, 138, .5), rgba(240, 168, 80, .16) 38%, transparent 68%);
+  opacity: .225;
+  pointer-events: none
+}
+
+.dw-lamp,
+.dw-sc {
+  position: absolute;
+  pointer-events: none
+}
+
+.dw-lamp {
+  width: 244px;
+  height: 72px;
+  background: radial-gradient(ellipse, rgba(255, 226, 170, .7), rgba(255, 180, 90, 0) 72%);
+  animation: lampf 9s steps(1) infinite
+}
+
+.dw-sc {
+  width: 420px;
+  height: 520px;
+  background: radial-gradient(ellipse, rgba(255, 214, 150, .38), transparent 68%);
+  animation: scf 7s steps(1) infinite
+}
+
+.dw-sc2 {
+  animation-delay: -3.1s
+}
+
+@keyframes lampf {
+
+  0%,
+  100% {
+    opacity: 1
+  }
+
+  41% {
+    opacity: .62
+  }
+
+  42% {
+    opacity: 1
+  }
+
+  43% {
+    opacity: .7
+  }
+
+  44% {
+    opacity: 1
+  }
+
+  78% {
+    opacity: .85
+  }
+}
+
+@keyframes scf {
+
+  0%,
+  100% {
+    opacity: 1
+  }
+
+  55% {
+    opacity: .8
+  }
+
+  56% {
+    opacity: 1
+  }
+
+  90% {
+    opacity: .9
+  }
+}
+
+.pl-board svg {
+  overflow: hidden
+}
 
 /* ambient life, only while the stage is on screen */
-.stage[data-active="0"] *{animation-play-state:paused!important}
-.lamp .sw{transform-origin:70px 0;animation:lampsw 6.5s ease-in-out infinite alternate}
-@keyframes lampsw{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
-.mote i{display:block;border-radius:50%;background:#ffe2b0;opacity:.45;animation:mote ease-in-out infinite alternate}
-@keyframes mote{from{transform:translate(0,0)}to{transform:translate(16px,-26px)}}
-.an-breathe{animation:breathe 4.6s ease-in-out infinite}
-@keyframes breathe{50%{transform:scaleY(1.014)}}
-.an-phone{animation:phn 5.2s ease-in-out infinite}
-@keyframes phn{50%{transform:rotate(-2.4deg)}}
-.an-lean{animation:lean 7s ease-in-out infinite}
-@keyframes lean{50%{transform:rotate(-1.8deg)}}
-.an-read{animation:rd 6s ease-in-out infinite}
-@keyframes rd{50%{transform:translateY(3px)}}
-.an-point{animation:pt 2.6s ease-in-out infinite}
-@keyframes pt{50%{transform:rotate(-7deg)}}
-.an-write{animation:wr 1.1s ease-in-out infinite}
-@keyframes wr{50%{transform:rotate(5deg)}}
-.an-bob{animation:bob .62s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-4px)}}
-.leg-a{animation:lga .62s ease-in-out infinite alternate}
-.leg-b{animation:lgb .62s ease-in-out infinite alternate}
-@keyframes lga{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-@keyframes lgb{from{transform:rotate(13deg)}to{transform:rotate(-13deg)}}
-.steam{animation:stm 3.4s ease-in-out infinite}
-@keyframes stm{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
-.ring{animation:rg 1.5s ease-in-out infinite}
-@keyframes rg{0%,100%{opacity:.2}50%{opacity:1}}
-.pulse{animation:pl 2.2s ease-in-out infinite}
-@keyframes pl{0%,100%{opacity:.15}50%{opacity:.75}}
-.scr{animation:flick 6s steps(1) infinite}
-@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.9}96%{opacity:1}}
-#leaf .shade{animation:shd 5.5s ease-in-out infinite alternate}
-#leaf .s2{animation-duration:7.5s;animation-direction:alternate-reverse}
-@keyframes shd{from{transform:translateX(-26px)}to{transform:translateX(30px)}}
+.stage[data-active="0"] * {
+  animation-play-state: paused !important
+}
+
+.lamp .sw {
+  transform-origin: 70px 0;
+  animation: lampsw 6.5s ease-in-out infinite alternate
+}
+
+@keyframes lampsw {
+  from {
+    transform: rotate(-1.7deg)
+  }
+
+  to {
+    transform: rotate(1.7deg)
+  }
+}
+
+.mote i {
+  display: block;
+  border-radius: 50%;
+  background: #ffe2b0;
+  opacity: .45;
+  animation: mote ease-in-out infinite alternate
+}
+
+@keyframes mote {
+  from {
+    transform: translate(0, 0)
+  }
+
+  to {
+    transform: translate(16px, -26px)
+  }
+}
+
+.an-breathe {
+  animation: breathe 4.6s ease-in-out infinite
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.014)
+  }
+}
+
+.an-phone {
+  animation: phn 5.2s ease-in-out infinite
+}
+
+@keyframes phn {
+  50% {
+    transform: rotate(-2.4deg)
+  }
+}
+
+.an-lean {
+  animation: lean 7s ease-in-out infinite
+}
+
+@keyframes lean {
+  50% {
+    transform: rotate(-1.8deg)
+  }
+}
+
+.an-read {
+  animation: rd 6s ease-in-out infinite
+}
+
+@keyframes rd {
+  50% {
+    transform: translateY(3px)
+  }
+}
+
+.an-point {
+  animation: pt 2.6s ease-in-out infinite
+}
+
+@keyframes pt {
+  50% {
+    transform: rotate(-7deg)
+  }
+}
+
+.an-write {
+  animation: wr 1.1s ease-in-out infinite
+}
+
+@keyframes wr {
+  50% {
+    transform: rotate(5deg)
+  }
+}
+
+.an-bob {
+  animation: bob .62s ease-in-out infinite
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-4px)
+  }
+}
+
+.leg-a {
+  animation: lga .62s ease-in-out infinite alternate
+}
+
+.leg-b {
+  animation: lgb .62s ease-in-out infinite alternate
+}
+
+@keyframes lga {
+  from {
+    transform: rotate(-13deg)
+  }
+
+  to {
+    transform: rotate(13deg)
+  }
+}
+
+@keyframes lgb {
+  from {
+    transform: rotate(13deg)
+  }
+
+  to {
+    transform: rotate(-13deg)
+  }
+}
+
+.steam {
+  animation: stm 3.4s ease-in-out infinite
+}
+
+@keyframes stm {
+  0% {
+    opacity: 0;
+    transform: translateY(4px)
+  }
+
+  40% {
+    opacity: 1
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-8px)
+  }
+}
+
+.ring {
+  animation: rg 1.5s ease-in-out infinite
+}
+
+@keyframes rg {
+
+  0%,
+  100% {
+    opacity: .2
+  }
+
+  50% {
+    opacity: 1
+  }
+}
+
+.pulse {
+  animation: pl 2.2s ease-in-out infinite
+}
+
+@keyframes pl {
+
+  0%,
+  100% {
+    opacity: .15
+  }
+
+  50% {
+    opacity: .75
+  }
+}
+
+.scr {
+  animation: flick 6s steps(1) infinite
+}
+
+@keyframes flick {
+
+  0%,
+  92%,
+  100% {
+    opacity: 1
+  }
+
+  94% {
+    opacity: .9
+  }
+
+  96% {
+    opacity: 1
+  }
+}
+
+#leaf .shade {
+  animation: shd 5.5s ease-in-out infinite alternate
+}
+
+#leaf .s2 {
+  animation-duration: 7.5s;
+  animation-direction: alternate-reverse
+}
+
+@keyframes shd {
+  from {
+    transform: translateX(-26px)
+  }
+
+  to {
+    transform: translateX(30px)
+  }
+}
 
 
 /* the room keeps moving: heads, rain, a tapping foot, a printer, a monitor, a paper plane, a far flash */
-.hd{animation:hdturn 8s ease-in-out infinite}
-@keyframes hdturn{0%,100%{transform:rotate(0)}28%{transform:rotate(-3.2deg)}34%{transform:rotate(-3.2deg)}62%{transform:rotate(2.6deg)}70%{transform:rotate(2.6deg)}}
-.bb:nth-child(3n+1) .hd{animation-duration:9.4s;animation-delay:-2.6s}
-.bb:nth-child(3n+2) .hd{animation-duration:6.9s;animation-delay:-5s}
-.bb:nth-child(5n) .hd{animation-duration:11s;animation-delay:-1s}
-.an-chin{animation:chn 4.4s ease-in-out infinite}
-@keyframes chn{50%{transform:rotate(4deg)}}
-.an-chest{animation:cst 4.2s ease-in-out infinite}
-@keyframes cst{50%{transform:translateY(-1.8px)}}
-.an-foot{animation:ft .8s ease-in-out infinite alternate}
-@keyframes ft{from{transform:rotate(-2deg)}to{transform:rotate(9deg)}}
-.rainwin{position:absolute;overflow:hidden;border-radius:88px 88px 0 0;pointer-events:none}
-.rain{position:absolute;left:0;top:0;width:100%;height:200%;background-repeat:repeat;background-size:176px 196px;animation:rainfall .7s linear infinite;will-change:transform}
-@keyframes rainfall{from{transform:translateY(-196px)}to{transform:translateY(0)}}
-.outp{animation:outp 3.2s ease-in-out infinite}
-@keyframes outp{0%{transform:translateY(-34px)}55%,100%{transform:translateY(8px)}}
-.cc-walk{animation:ccw 9s linear infinite}
-@keyframes ccw{from{transform:translateX(18px)}to{transform:translateX(180px)}}
-.cc-scan{animation:ccs 3.6s linear infinite}
-@keyframes ccs{from{transform:translateY(-14px)}to{transform:translateY(104px)}}
-.who-plane .pp{animation:pfly 12s linear infinite;opacity:0}
-@keyframes pfly{
-  0%{transform:translate(70px,120px) rotate(10deg);opacity:0}
-  2%{opacity:1}
-  10%{transform:translate(300px,70px) rotate(-8deg)}
-  18%{transform:translate(560px,96px) rotate(8deg)}
-  25%{transform:translate(840px,44px) rotate(-4deg);opacity:1}
-  26%,100%{transform:translate(860px,44px);opacity:0}}
+.hd {
+  animation: hdturn 8s ease-in-out infinite
+}
+
+@keyframes hdturn {
+
+  0%,
+  100% {
+    transform: rotate(0)
+  }
+
+  28% {
+    transform: rotate(-3.2deg)
+  }
+
+  34% {
+    transform: rotate(-3.2deg)
+  }
+
+  62% {
+    transform: rotate(2.6deg)
+  }
+
+  70% {
+    transform: rotate(2.6deg)
+  }
+}
+
+.bb:nth-child(3n+1) .hd {
+  animation-duration: 9.4s;
+  animation-delay: -2.6s
+}
+
+.bb:nth-child(3n+2) .hd {
+  animation-duration: 6.9s;
+  animation-delay: -5s
+}
+
+.bb:nth-child(5n) .hd {
+  animation-duration: 11s;
+  animation-delay: -1s
+}
+
+.an-chin {
+  animation: chn 4.4s ease-in-out infinite
+}
+
+@keyframes chn {
+  50% {
+    transform: rotate(4deg)
+  }
+}
+
+.an-chest {
+  animation: cst 4.2s ease-in-out infinite
+}
+
+@keyframes cst {
+  50% {
+    transform: translateY(-1.8px)
+  }
+}
+
+.an-foot {
+  animation: ft .8s ease-in-out infinite alternate
+}
+
+@keyframes ft {
+  from {
+    transform: rotate(-2deg)
+  }
+
+  to {
+    transform: rotate(9deg)
+  }
+}
+
+.rainwin {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 88px 88px 0 0;
+  pointer-events: none
+}
+
+.rain {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  background-repeat: repeat;
+  background-size: 176px 196px;
+  animation: rainfall .7s linear infinite;
+  will-change: transform
+}
+
+@keyframes rainfall {
+  from {
+    transform: translateY(-196px)
+  }
+
+  to {
+    transform: translateY(0)
+  }
+}
+
+.outp {
+  animation: outp 3.2s ease-in-out infinite
+}
+
+@keyframes outp {
+  0% {
+    transform: translateY(-34px)
+  }
+
+  55%,
+  100% {
+    transform: translateY(8px)
+  }
+}
+
+.cc-walk {
+  animation: ccw 9s linear infinite
+}
+
+@keyframes ccw {
+  from {
+    transform: translateX(18px)
+  }
+
+  to {
+    transform: translateX(180px)
+  }
+}
+
+.cc-scan {
+  animation: ccs 3.6s linear infinite
+}
+
+@keyframes ccs {
+  from {
+    transform: translateY(-14px)
+  }
+
+  to {
+    transform: translateY(104px)
+  }
+}
+
+.who-plane .pp {
+  animation: pfly 12s linear infinite;
+  opacity: 0
+}
+
+@keyframes pfly {
+  0% {
+    transform: translate(70px, 120px) rotate(10deg);
+    opacity: 0
+  }
+
+  2% {
+    opacity: 1
+  }
+
+  10% {
+    transform: translate(300px, 70px) rotate(-8deg)
+  }
+
+  18% {
+    transform: translate(560px, 96px) rotate(8deg)
+  }
+
+  25% {
+    transform: translate(840px, 44px) rotate(-4deg);
+    opacity: 1
+  }
+
+  26%,
+  100% {
+    transform: translate(860px, 44px);
+    opacity: 0
+  }
+}
+
 /* A far storm. A strike lights the sky in the arched windows (the skyline stays dark against it), shows a fork in one of them, and washes the room from the window side;
    a moment later the thunder dips the pendant lamps. Two pulses, well under three flashes a second. Opacity only, so it costs the compositor nothing, and nothing runs between strikes. */
-.flash{background:radial-gradient(75% 85% at 0% 52%,rgba(168,200,255,.5),rgba(110,150,225,.22) 45%,rgba(70,104,176,.07) 72%,transparent 90%);opacity:0}
-.stage.lg .flash{animation:lgo 1.3s linear 1}
-@keyframes lgo{0%{opacity:0}3%{opacity:calc(var(--lp,1) * .85)}11%{opacity:calc(var(--lp,1) * .28)}20%{opacity:calc(var(--lp,1) * .1)}38%{opacity:0}41%{opacity:calc(var(--lp,1) * .5)}56%{opacity:calc(var(--lp,1) * .08)}78%,100%{opacity:0}}
-.lf{position:absolute;inset:6px 6px 0;border-radius:82px 82px 0 0;overflow:hidden;opacity:0;pointer-events:none;
-  background:linear-gradient(180deg,#f2f7ff 0,#c8daf6 30%,rgba(150,178,228,.55) 56%,rgba(110,140,200,.16) 100%)}
-.bolt{position:absolute;left:-6px;top:0;width:176px;height:392px;opacity:0}
-.sash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.stage.lg .lf{animation:lgp 1.3s linear 1}
-.stage.lg .pl-rain.hit .bolt{animation:lgb 1.3s linear 1}
-@keyframes lgp{0%{opacity:0}3%{opacity:.95}11%{opacity:.38}20%{opacity:.14}38%{opacity:0}41%{opacity:.7}56%{opacity:.12}78%,100%{opacity:0}}
-@keyframes lgb{0%,100%{opacity:0}3%{opacity:1}9%{opacity:.7}15%{opacity:0}41%{opacity:.8}50%,52%{opacity:0}}
-.stage.th .bb.lamp svg{animation:brown .8s steps(1) 1}
-@keyframes brown{0%{opacity:1}6%{opacity:.5}16%{opacity:1}28%{opacity:.62}40%{opacity:.9}52%,100%{opacity:1}}
+.flash {
+  background: radial-gradient(75% 85% at 0% 52%, rgba(168, 200, 255, .5), rgba(110, 150, 225, .22) 45%, rgba(70, 104, 176, .07) 72%, transparent 90%);
+  opacity: 0
+}
+
+.stage.lg .flash {
+  animation: lgo 1.3s linear 1
+}
+
+@keyframes lgo {
+  0% {
+    opacity: 0
+  }
+
+  3% {
+    opacity: calc(var(--lp, 1) * .85)
+  }
+
+  11% {
+    opacity: calc(var(--lp, 1) * .28)
+  }
+
+  20% {
+    opacity: calc(var(--lp, 1) * .1)
+  }
+
+  38% {
+    opacity: 0
+  }
+
+  41% {
+    opacity: calc(var(--lp, 1) * .5)
+  }
+
+  56% {
+    opacity: calc(var(--lp, 1) * .08)
+  }
+
+  78%,
+  100% {
+    opacity: 0
+  }
+}
+
+.lf {
+  position: absolute;
+  inset: 6px 6px 0;
+  border-radius: 82px 82px 0 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #f2f7ff 0, #c8daf6 30%, rgba(150, 178, 228, .55) 56%, rgba(110, 140, 200, .16) 100%)
+}
+
+.bolt {
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 176px;
+  height: 392px;
+  opacity: 0
+}
+
+.sash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none
+}
+
+.stage.lg .lf {
+  animation: lgp 1.3s linear 1
+}
+
+.stage.lg .pl-rain.hit .bolt {
+  animation: lgb 1.3s linear 1
+}
+
+@keyframes lgp {
+  0% {
+    opacity: 0
+  }
+
+  3% {
+    opacity: .95
+  }
+
+  11% {
+    opacity: .38
+  }
+
+  20% {
+    opacity: .14
+  }
+
+  38% {
+    opacity: 0
+  }
+
+  41% {
+    opacity: .7
+  }
+
+  56% {
+    opacity: .12
+  }
+
+  78%,
+  100% {
+    opacity: 0
+  }
+}
+
+@keyframes lgb {
+
+  0%,
+  100% {
+    opacity: 0
+  }
+
+  3% {
+    opacity: 1
+  }
+
+  9% {
+    opacity: .7
+  }
+
+  15% {
+    opacity: 0
+  }
+
+  41% {
+    opacity: .8
+  }
+
+  50%,
+  52% {
+    opacity: 0
+  }
+}
+
+.stage.th .bb.lamp svg {
+  animation: brown .8s steps(1) 1
+}
+
+@keyframes brown {
+  0% {
+    opacity: 1
+  }
+
+  6% {
+    opacity: .5
+  }
+
+  16% {
+    opacity: 1
+  }
+
+  28% {
+    opacity: .62
+  }
+
+  40% {
+    opacity: .9
+  }
+
+  52%,
+  100% {
+    opacity: 1
+  }
+}
 
 /* the board draws itself as the camera arrives */
-#board .th{stroke-dasharray:1;stroke-dashoffset:clamp(0px,calc(1px - (var(--k) - var(--o)) * 3.2px),1px)}
-#board .pin{opacity:clamp(0,calc((var(--k) - var(--o)) * 9 - .3),1)}
-#board .rb{opacity:var(--bo,1)}
+#board .th {
+  stroke-dasharray: 1;
+  stroke-dashoffset: clamp(0px, calc(1px - (var(--k) - var(--o)) * 3.2px), 1px)
+}
+
+#board .pin {
+  opacity: clamp(0, calc((var(--k) - var(--o)) * 9 - .3), 1);
+  transform: none
+}
+
+/* transform:none: the page's own .pin rule would otherwise shift these SVG pins by half the board */
+#board .rb {
+  opacity: var(--bo, 1)
+}
 
 /* screen effects */
-.fx{position:absolute;inset:0;pointer-events:none}
-.bloom{z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 56%,rgba(255,226,170,.95),rgba(255,190,110,.35) 38%,transparent 72%)}
-.vig{z-index:1;background:radial-gradient(ellipse at 50% 46%,transparent 46%,rgba(0,0,0,.6) 100%)}
-.grain{z-index:1;opacity:.07; /* normal blend on purpose: blend modes over a 3D scene make the compositor drop rectangles of it */
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none
+}
+
+.bloom {
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 56%, rgba(255, 226, 170, .95), rgba(255, 190, 110, .35) 38%, transparent 72%)
+}
+
+.vig {
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 46%, transparent 46%, rgba(0, 0, 0, .6) 100%)
+}
+
+.grain {
+  z-index: 1;
+  opacity: .07;
+  /* normal blend on purpose: blend modes over a 3D scene make the compositor drop rectangles of it */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")
+}
 
 /* title card, subtitles, controls */
-.title{position:absolute;z-index:4;left:max(22px,6vw);bottom:max(84px,15svh);max-width:min(600px,88vw);opacity:var(--to,1);transform:translateY(calc((1 - var(--to,1)) * 16px));pointer-events:none}
-.title.live{pointer-events:auto}
-.t-time{font:14px/1 var(--type);color:var(--goldl);letter-spacing:.03em;text-shadow:0 1px 10px #000}
-.t-line{font:400 clamp(36px,5.6vw,68px)/1.02 var(--serif);margin:14px 0 24px;color:#F6EEDB;text-shadow:0 2px 30px #000,0 0 3px #000}
-.t-cta{display:flex;align-items:center;gap:18px}
-.walk{font:16px/1 var(--type);color:#F6EEDB;background:var(--plate);border:1px solid var(--goldl);padding:15px 26px 16px;border-radius:2px;box-shadow:0 10px 28px -10px #000;transition:transform .35s var(--ease),background-color .25s,box-shadow .35s}
-.walk:hover{background:#8e2433;transform:translateY(-2px);box-shadow:0 16px 30px -12px #000}
-.walk:active{transform:translateY(0)}
-.t-hint{font:13px/1 var(--type);color:#d8c9a6;display:flex;align-items:center;gap:10px}
-.t-hint::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--goldl))}
-.subs{position:absolute;z-index:4;left:50%;bottom:max(40px,6svh);transform:translateX(-50%);width:min(760px,90vw);text-align:center;pointer-events:none;display:grid;gap:6px}
-.sl{margin:0;min-height:1.35em;font:clamp(17px,1.9vw,25px)/1.35 var(--type);color:#F6EEDB;text-shadow:0 2px 3px #000,0 0 20px #000,0 0 6px #000;opacity:0;transform:translateY(6px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
-.sl.on{opacity:1;transform:none}
-.hud,.subs{opacity:1}
-.stage[data-hand="1"] .hud,.stage[data-hand="1"] .subs,.stage[data-hand="1"] .title{visibility:hidden}
-.hud{position:absolute;z-index:5;inset:0;pointer-events:none}
+.title {
+  position: absolute;
+  z-index: 4;
+  left: max(22px, 6vw);
+  bottom: max(84px, 15svh);
+  max-width: min(600px, 88vw);
+  opacity: var(--to, 1);
+  transform: translateY(calc((1 - var(--to, 1)) * 16px));
+  pointer-events: none
+}
+
+.title.live {
+  pointer-events: auto
+}
+
+.t-time {
+  font: 14px/1 var(--type);
+  color: var(--goldl);
+  letter-spacing: .03em;
+  text-shadow: 0 1px 10px #000
+}
+
+.t-line {
+  font: 400 clamp(36px, 5.6vw, 68px)/1.02 var(--serif);
+  margin: 14px 0 24px;
+  color: #F6EEDB;
+  text-shadow: 0 2px 30px #000, 0 0 3px #000
+}
+
+.t-cta {
+  display: flex;
+  align-items: center;
+  gap: 18px
+}
+
+.walk {
+  font: 16px/1 var(--type);
+  color: #F6EEDB;
+  background: var(--plate);
+  border: 1px solid var(--goldl);
+  padding: 15px 26px 16px;
+  border-radius: 2px;
+  box-shadow: 0 10px 28px -10px #000;
+  transition: transform .35s var(--ease), background-color .25s, box-shadow .35s
+}
+
+.walk:hover {
+  background: #8e2433;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px #000
+}
+
+.walk:active {
+  transform: translateY(0)
+}
+
+.t-hint {
+  font: 13px/1 var(--type);
+  color: #d8c9a6;
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.t-hint::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--goldl))
+}
+
+.subs {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(40px, 6svh);
+  transform: translateX(-50%);
+  width: min(760px, 90vw);
+  text-align: center;
+  pointer-events: none;
+  display: grid;
+  gap: 6px
+}
+
+.sl {
+  margin: 0;
+  min-height: 1.35em;
+  font: clamp(17px, 1.9vw, 25px)/1.35 var(--type);
+  color: #F6EEDB;
+  text-shadow: 0 2px 3px #000, 0 0 20px #000, 0 0 6px #000;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .4s var(--ease), transform .4s var(--ease)
+}
+
+.sl.on {
+  opacity: 1;
+  transform: none
+}
+
+.hud,
+.subs {
+  opacity: 1
+}
+
+.stage[data-hand="1"] .hud,
+.stage[data-hand="1"] .subs,
+.stage[data-hand="1"] .title {
+  visibility: hidden
+}
+
+.hud {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none
+}
+
 /* the film fills the whole window; a soft shade at the top and bottom keeps the logo, the buttons and the subtitles readable over a pale wall */
-.hud::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,5,4,.62),rgba(9,5,4,0) 120px),linear-gradient(0deg,rgba(9,5,4,.6),rgba(9,5,4,0) 230px)}
-.hud-b{pointer-events:auto;position:absolute;top:max(20px,3svh);right:max(16px,3vw);font:13px/1 var(--type);color:#F1E6CF;padding:11px 14px 12px;border:1px solid rgba(241,230,207,.38);border-radius:2px;background:rgba(10,6,4,.66);transition:border-color .25s,background-color .25s,opacity .3s}
-.hud-b:hover{border-color:var(--goldl);background:rgba(10,6,4,.75)}
-#pause{right:calc(max(16px,3vw) + 148px)}
-.tc{position:absolute;left:max(20px,3vw);bottom:max(20px,4svh);font:12px/1 var(--type);color:rgba(232,216,168,.78);letter-spacing:.08em;text-shadow:0 1px 6px #000}
-.tc::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e3434f;margin-right:9px;vertical-align:1px;animation:rec 1.6s steps(2) infinite}
-@keyframes rec{50%{opacity:.15}}
+.hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 5, 4, .62), rgba(9, 5, 4, 0) 120px), linear-gradient(0deg, rgba(9, 5, 4, .6), rgba(9, 5, 4, 0) 230px)
+}
+
+.hud-b {
+  pointer-events: auto;
+  position: absolute;
+  top: max(20px, 3svh);
+  right: max(16px, 3vw);
+  font: 13px/1 var(--type);
+  color: #F1E6CF;
+  padding: 11px 14px 12px;
+  border: 1px solid rgba(241, 230, 207, .38);
+  border-radius: 2px;
+  background: rgba(10, 6, 4, .66);
+  transition: border-color .25s, background-color .25s, opacity .3s
+}
+
+.hud-b:hover {
+  border-color: var(--goldl);
+  background: rgba(10, 6, 4, .75)
+}
+
+#pause {
+  right: calc(max(16px, 3vw) + 148px)
+}
+
+.tc {
+  position: absolute;
+  left: max(20px, 3vw);
+  bottom: max(20px, 4svh);
+  font: 12px/1 var(--type);
+  color: rgba(232, 216, 168, .78);
+  letter-spacing: .08em;
+  text-shadow: 0 1px 6px #000
+}
+
+.tc::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e3434f;
+  margin-right: 9px;
+  vertical-align: 1px;
+  animation: rec 1.6s steps(2) infinite
+}
+
+@keyframes rec {
+  50% {
+    opacity: .15
+  }
+}
 
 /* the page around it, while the film plays */
-.has-tour.tour-on .nav,.has-tour.tour-on .menu-btn,.has-tour.tour-on .tbtn{opacity:0;pointer-events:none;visibility:hidden}
-.has-tour .bar .nav,.has-tour .bar .menu-btn,.has-tour .bar .tbtn{transition:opacity .5s var(--ease),visibility .5s}
+.has-tour.tour-on .nav,
+.has-tour.tour-on .menu-btn,
+.has-tour.tour-on .tbtn {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden
+}
+
+.has-tour .bar .nav,
+.has-tour .bar .menu-btn,
+.has-tour .bar .tbtn {
+  transition: opacity .5s var(--ease), visibility .5s
+}
+
 /* The hero is pinned over the film by the browser, not by script: it sticks for the last tenth of the film's scroll, then scrolls away with the page.
    (A script-set transform lags the compositor's scroll by a frame, which shows as the page shaking.) It is transparent until the cut, so where it waits does not matter. */
-.has-tour .hero-pin{margin-top:calc(-100vh - var(--pin));margin-top:calc(-100svh - var(--pin))}
-.has-tour .hero-pin::after{content:"";display:block;height:var(--pin)}
-.has-tour .hero{position:sticky;top:0;min-height:100vh;min-height:100svh;z-index:2;opacity:var(--ho,0);will-change:opacity}
-.has-tour .hero-inner{translate:var(--sx,0px) var(--sy,0px);scale:var(--ss,1);transform-origin:var(--so,50% 50%)}
-.has-tour .hero:not(.go) *,.has-tour .hero:not(.go) *::after{animation-play-state:paused!important}
-.has-tour .hero[data-hid="1"]{pointer-events:none}
-
-@media (max-width:760px){
-  .t-line{margin:12px 0 20px}
-  .walk{padding:14px 22px 15px}
-  .hud-b{font-size:12px;padding:10px 12px 11px}
-  #pause{right:auto;left:max(16px,3vw)}
-  .tc{display:none}
-  .subs{bottom:max(34px,5svh)}
+.has-tour .hero-pin {
+  margin-top: calc(-100vh - var(--pin));
+  margin-top: calc(-100svh - var(--pin))
 }
-@media (prefers-reduced-motion:reduce){.tour{display:none!important}}
+
+.has-tour .hero-pin::after {
+  content: "";
+  display: block;
+  height: var(--pin)
+}
+
+.has-tour .hero {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  z-index: 2;
+  opacity: var(--ho, 0);
+  will-change: opacity
+}
+
+.has-tour .hero-inner {
+  translate: var(--sx, 0px) var(--sy, 0px);
+  scale: var(--ss, 1);
+  transform-origin: var(--so, 50% 50%)
+}
+
+.has-tour .hero:not(.go) *,
+.has-tour .hero:not(.go) *::after {
+  animation-play-state: paused !important
+}
+
+.has-tour .hero[data-hid="1"] {
+  pointer-events: none
+}
+
+@media (max-width:760px) {
+  .t-line {
+    margin: 12px 0 20px
+  }
+
+  .walk {
+    padding: 14px 22px 15px
+  }
+
+  .hud-b {
+    font-size: 12px;
+    padding: 10px 12px 11px
+  }
+
+  #pause {
+    right: auto;
+    left: max(16px, 3vw)
+  }
+
+  .tc {
+    display: none
+  }
+
+  .subs {
+    bottom: max(34px, 5svh)
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .tour {
+    display: none !important
+  }
+}
 
 /* the page's paper grain is a plain overlay (a blend mode over a scrolling page, or over the 3D film, makes the compositor drop regions); in the film it is quieter */
-.tour-on body::after{mix-blend-mode:normal;opacity:calc(var(--grain) * .55)}
+.tour-on body::after {
+  mix-blend-mode: normal;
+  opacity: calc(var(--grain) * .55)
+}
+
+/* the name is unmasked slowly when the film cuts to the page: a held beat, a crack of light under the bar, then it slides off; the rest of the sheet waits for it */
+.has-tour .redact::after {
+  animation-duration: var(--ld, .62s)
+}
+
+.has-tour .r1,
+.has-tour .r2 {
+  --ld: 1.15s
+}
+
+.has-tour .r1::after,
+.has-tour .r2::after {
+  animation-name: unmask;
+  animation-timing-function: cubic-bezier(.5, 0, .2, 1)
+}
+
+.has-tour .r1 {
+  --d: .5s
+}
+
+.has-tour .r2 {
+  --d: 1.3s
+}
+
+.has-tour .r3 {
+  --d: 2.55s
+}
+
+.has-tour .r4 {
+  --d: 2.72s
+}
+
+.has-tour .w1 {
+  --d: 3.3s
+}
+
+.has-tour .w2 {
+  --d: 4.2s
+}
+
+.has-tour .stamp {
+  animation-delay: 5s
+}
+
+.has-tour .ctag,
+.has-tour .hero-thread .hp,
+.has-tour .hero-thread .live {
+  animation-delay: calc(var(--d, .7s) + 1.9s)
+}
+
+@keyframes unmask {
+  0% {
+    transform: scaleX(1)
+  }
+
+  16%,
+  30% {
+    transform: scaleX(.94)
+  }
+
+  100% {
+    transform: scaleX(0)
+  }
+}

@@ -691,6 +691,9 @@ def board():
     s += '<g transform="rotate(5 700 640)"><rect x="650" y="600" width="116" height="92" fill="#f19ab0"/><text x="662" y="650" font-family="PJ Hand" font-size="25" fill="#5a1a2a">tea, mostly</text></g>'
     s += f'<text x="372" y="214" font-family="PJ Hand" font-size="27" fill="#1f3f86" transform="rotate(-8 372 214)">{xesc(PF["tour"]["question"])}</text><path d="M380 224q40 20 70 40" fill="none" stroke="#1f3f86" stroke-width="3" stroke-linecap="round"/>'
     s += '<ellipse cx="1004" cy="108" rx="84" ry="38" fill="none" stroke="#b5242c" stroke-width="3" transform="rotate(-3 1004 108)"/>'
+    # a doodle in red marker on the empty board below the third case: two dots and an arc, drawn as the threads finish
+    s += ('<g transform="rotate(-7 868 664)"><g class="pin" style="--o:.66"><circle cx="852" cy="652" r="3.8" fill="#b5242c"/><circle cx="884" cy="651" r="3.8" fill="#b5242c"/></g>'
+          '<path class="th" pathLength="1" d="M845 668Q850 690 868 691Q887 690 893 667" fill="none" stroke="#b5242c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="--o:.7"/></g>')
     # threads (drawn last so they cross the cards). --o staggers the draw.
     thr = [((600, 244), (190, 70), -30, .00), ((600, 244), (200, 442), 40, .10), ((600, 244), (1000, 74), -40, .20), ((600, 244), (1000, 196), 30, .30),
            ((600, 244), (995, 412), 50, .40), ((600, 244), (525, 56), -10, .50), ((600, 244), (770, 62), -22, .58), ((600, 244), (196, 296), 20, .66)]
@@ -819,7 +822,7 @@ def rain_planes():
 PLACE = [
     (cl_cabs, -350, -250, ""), (cl_plant, 345, -330, ""),
     (cl_analyst, -470, -540, "who-analyst"), (cl_phone, 470, -820, "who-phone"),
-    (cl_cooler, 780, -980, ""), (cl_table, -520, -1540, "who-table"),
+    (cl_cooler, -780, -980, ""), (cl_table, -520, -1540, "who-table"),
     (cl_coat, 335, -1130, ""), (cl_tech, 490, -1560, "who-tech"),
     (cl_reader, -480, -2000, "who-reader"), (cl_rolling, 470, -2330, "who-rolling"),
     (cl_map, -500, -2700, "who-map"), (cl_lean, 345, -3060, "who-lean"),
@@ -864,7 +867,7 @@ def tour_html():
     KEEP = {cl_analyst: 820, cl_cooler: 820}
     for fn, x, z, cls in PLACE:
         s_, w, h = fn()
-        world.append(_bb(s_, w, h, x, z, cls=cls, zf=KEEP.get(fn), ident="seat" if fn is cl_analyst else ""))
+        world.append(_bb(s_, w, h, x, z, cls=cls, zf=KEEP.get(fn)))
     # the one at the board
     s_, w, h = cl_lead()
     world.append(_bb(s_, w, h, 690, -3440, cls="who-lead", ident="lead", zf=420))

@@ -11,6 +11,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -235,7 +236,7 @@ def build(P, out_dir):
     assert "{{" not in body, "unfilled placeholder"
     titles = "{ " + ", ".join(f"{i}: {js_str(c['title'])}" for i, c in enumerate(P["cases"], 1)) + " }"
     likes = "{ " + ", ".join(f"{i}: {js_str(c['visitorLikes'])}" for i, c in enumerate(P["cases"], 1)) + " }"
-    tourjs = read("tour.js").replace("{{BEATS}}", beats(P))
+    tourjs = re.sub(r"\{\{\s*BEATS\s*\}\}", lambda _: beats(P), read("tour.js"))
     mainjs = read("main.js").replace("{{TITLES}}", titles).replace("{{LIKES}}", likes)
     initials = person["initials"].replace("&", "").replace("<", "").replace(">", "")
     title, desc = esc(P["site"]["title"]), esc(P["site"]["description"])

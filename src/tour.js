@@ -106,11 +106,13 @@
     /* ---------- layout ---------- */
     let K = 1, P = 900, HW = 720, HH = 450, camX = 0, camY = 0, camZ = 0, camYaw = 0, camPit = 0, portrait = false, top0 = 0, L = 1;
     const sheetC = { x: 0, y: 0, w: 1 };   // where the hero's sheet naturally sits in the viewport once the hero is pinned
+    const seat = (byId('seat') || {}).el || { style: {} };
     function layout() {
       const vw = innerWidth, vh = stage.clientHeight || innerHeight;
       portrait = vw / vh < .9;
       K = Math.max(vw / 1440, vh / 900);
       P = portrait ? 700 : 900;
+      seat.style.translate = portrait ? '-300px 0' : '';   // the view is narrow on a phone: the seated desk sits further into the wall so it never stands between her and the sleeper
       HW = vw / (2 * K); HH = vh / (2 * K);
       // reads first, writes after: none of these depend on the variables set below, and writing first would make every read force a fresh layout
       top0 = sec.getBoundingClientRect().top + scrollY;
@@ -134,14 +136,14 @@
       [0.19, 170, 0, -1, 0, 0],
       [0.24, -230, 0, -3, 0, 0],
       [0.285, -700, 0, -3, 0, 0],          // the eye crosses the door plane here, dead centre of the doorway
-      [0.31, -790, 0, -3, -3, 0],
-      [0.34, -890, -25, -2, -3.4, 0.4],    // the camera is the walking agent: she walks up to the couch in one long, easing approach,
-      [0.375, -1040, -35, -2, -7, 1.1],    // arrives and looks down at the sleeper for his exchange,
-      [0.415, -1085, -35, -2, -7, 1.1],    // she lingers, then eases away: speed and gaze return together, no snap
-      [0.43, -1106, -35, -2, -6.6, 1.0],
-      [0.445, -1171, -34, -2, -5.8, 0.8],
-      [0.46, -1278, -32, -2, -4.6, 0.6],
-      [0.47, -1374, -30, -2, -3.2, 0.3],
+      [0.31, -790, -10, -3, -3, 0],        // the camera is the walking agent: she keeps walking straight up the aisle,
+      [0.34, -890, -25, -2, -3.6, 0.4],
+      [0.375, -1040, -60, -2, -6.5, 1.0],   // slows to a stop beside the couch and looks at the sleeper for his exchange,
+      [0.415, -1085, -60, -2, -6.5, 1.0],  // she lingers, then eases away: speed and gaze return together, no snap
+      [0.43, -1106, -59, -2, -6.2, 0.95],
+      [0.445, -1171, -56, -2, -5.4, 0.8],
+      [0.46, -1278, -48, -2, -4.3, 0.6],
+      [0.47, -1374, -36, -2, -3.2, 0.3],
       [0.53, -2080, 50, -2, 3.4, 0],
       [0.57, -2550, -40, -3, -3, 0],
       [0.62, -3000, 0, -8, 0, 0],
@@ -184,15 +186,15 @@
 
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function camera(p) {
-      const hold = sstep(.365, .38, p) * (1 - sstep(.415, .44, p));        // she stands still at the couch: no footfall sway
+      const hold = sstep(.37, .385, p) * (1 - sstep(.415, .44, p));        // she stands still at the couch: no footfall sway
       const walk = sstep(.21, .27, p) * (1 - sstep(.74, .8, p)) * (1 - hold);
       const z = fz(p);
-      const couch = portrait ? -(innerWidth < 600 ? 310 : 230) * sstep(.33, .37, p) * (1 - sstep(.43, .52, p)) : 0; // on a phone, slide left so the whole couch is in frame
+      const couch = sstep(.33, .375, p) * (1 - sstep(.43, .52, p));   // 1 while she stands in front of the sleeper; on a phone the view is narrow, so it centres on him exactly
       // before anything happens the camera is a person standing in a corridor, not a tripod
       const T = performance.now() / 1000, id = reduceMotion ? 0 : 1 - sstep(0, .05, p);
-      const x = fx(p) * (portrait ? 2 : 1) + couch + Math.sin(p * 83) * 3 * walk + Math.sin(T * .55) * 5 * id;
+      const x = (portrait ? lerp(fx(p) * 2, -440, couch) : fx(p)) + Math.sin(p * 83) * 3 * walk + Math.sin(T * .55) * 5 * id;
       const y = fy(p) + Math.sin(p * 170) * 2.4 * walk + Math.sin(T * .8 + 1) * 2.6 * id;
-      const yaw = fyaw(p) * (portrait ? 1.4 : 1) + Math.sin(p * 61) * .16 * walk + Math.sin(T * .4 + 2) * .14 * id;
+      const yaw = fyaw(p) * (portrait ? lerp(1.4, .3, couch) : 1) + Math.sin(p * 61) * .16 * walk + Math.sin(T * .4 + 2) * .14 * id;
       camX = x; camY = y; camZ = z; camYaw = yaw; camPit = fpit(p);
       const rt = `rotateX(${fpit(p).toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg)`;
       const wt = `translate3d(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px,${(-z).toFixed(2)}px)`;

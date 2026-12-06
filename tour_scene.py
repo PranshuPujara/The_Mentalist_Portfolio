@@ -245,11 +245,13 @@ def cl_couch():
     s += lit("M342 120Q342 100 364 100H398Q420 100 420 120V206H342Z", "#6a3d24")
     s += '<rect x="10" y="206" width="14" height="22" fill="#1a0f0a"/><rect x="396" y="206" width="14" height="22" fill="#1a0f0a"/>'
     s += jane()
-    s += lit("M436 152H520V160H436Z", "#4a2d1c") + '<rect x="474" y="160" width="7" height="68" fill="#1a0f0a"/><ellipse cx="478" cy="230" rx="26" ry="5" fill="#1a0f0a"/>'
+    s += lit("M436 152H536V160H436Z", "#4a2d1c") + '<rect x="486" y="160" width="7" height="68" fill="#1a0f0a"/><ellipse cx="490" cy="230" rx="30" ry="5" fill="#1a0f0a"/>'
     s += lit("M456 140Q456 118 478 118Q500 118 500 140Q500 152 478 152Q456 152 456 140Z", "#e9e0cc")
     s += '<path d="M500 132q22 -8 26 -20" fill="none" stroke="#e9e0cc" stroke-width="5" stroke-linecap="round"/><path d="M456 130q-22 0 -20 14" fill="none" stroke="#e9e0cc" stroke-width="5" stroke-linecap="round"/>'
     s += '<rect x="470" y="110" width="16" height="8" rx="3" fill="#cdbf9e"/><circle cx="478" cy="107" r="4" fill="#cdbf9e"/>'
     s += '<g class="steam"><path d="M478 98q-5 -7 0 -13t0 -12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>'
+    # a second cup, set down beside the pot as the walking agent arrives (tour.js fades it in and lowers it into place); it starts hidden
+    s += '<g id="cup2" opacity="0">' + A.mug(516, 152, steam=True, col="#e9e0cc") + '</g>'
     return svg(w, h, s), w, h
 
 

@@ -245,7 +245,7 @@
 
     /* ---------- the beats: two voices, heard from the aisle ---------- */
     const BEATS = [
-{{BEATS}}
+      {{ BEATS }}
   ];
   let beatIdx = -2, l0 = false, l1 = false;
   function subtitles(p) {
@@ -265,7 +265,8 @@
 
   /* ---------- everything that happens at a given moment ---------- */
   const spillEls = [...stage.querySelectorAll('.spill,.dw-wash')].map(e => (e.dataset.k = e.classList.contains('dw-wash') ? .9 : 1, e)), hudEls = [...stage.querySelectorAll('.hud,.subs')];
-  let lastSec = -1, gone = false, lastSp = '', lastHf = '', lastSh = '';
+  const cup2 = document.getElementById('cup2');
+  let lastCup = '', lastSec = -1, gone = false, lastSp = '', lastHf = '', lastSh = '';
   function render(p) {
     pin();
     const cz = camera(p);
@@ -290,6 +291,9 @@
     title.classList.toggle('live', to > .5);
     title.inert = to < .2;
     subtitles(p);
+    // the second cup: she sets it down beside the pot as she arrives at the couch, and it stays
+    const cu = sstep(.355, .4, p).toFixed(2);
+    if (cu !== lastCup && cup2) { lastCup = cu; cup2.style.opacity = cu; cup2.style.transform = `translateY(${((cu - 1) * 18).toFixed(1)}px)`; }
     const s = Math.round(p * 40);
     if (s !== lastSec) { lastSec = s; tc.textContent = '02:14:' + String(s).padStart(2, '0'); }
     // the match cut: we push into the card until the paper fills the lens, and the hero's sheet is already there

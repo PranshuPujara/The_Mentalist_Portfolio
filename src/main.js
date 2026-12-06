@@ -595,7 +595,7 @@ const CF_EDGES = [800, 1200, 1400, 1600, 1900], CF_NAMES = ['Newbie', 'Pupil', '
 function applyCF(c) {
   const row = $('[data-live=cf]');
   if (!row || !c || num(c.rating) === null) return;
-  const r = Math.round(c.rating);
+  const r = Math.round(num(c.maxRating) !== null ? Math.max(c.rating, c.maxRating) : c.rating);
   setNum($('.num', row), r);
   let bi = 0; CF_EDGES.slice(0, 4).forEach((e, i) => { if (r >= e) bi = i; });
   $$('.bands span', row).forEach((b, i) => b.classList.toggle('on', i === bi));
@@ -620,7 +620,7 @@ function applyCF(c) {
 function applyLC(l) {
   const row = $('[data-live=lc]');
   if (!row || !l || num(l.rating) === null) return;
-  const r = Math.round(l.rating);
+  const r = Math.round(num(l.maxRating) !== null ? Math.max(l.rating, l.maxRating) : l.rating);
   setNum($('.num', row), r);
   let label = `LeetCode rating ${r}.`;
   const pc = $('.pct', row), known = num(l.topPercentage) !== null;

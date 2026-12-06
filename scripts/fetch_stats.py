@@ -21,10 +21,11 @@ HANDLE = re.compile(r"^[\w.\-]{1,40}$")
 EMPTY = {
     "schema": 1,
     "codeforces": {"rating": None, "maxRating": None, "rank": None, "maxRank": None, "contests": None, "last": None, "updated": None},
-    "leetcode": {"rating": None, "topPercentage": None, "contests": None, "globalRanking": None, "totalParticipants": None, "solved": None, "updated": None},
+    "leetcode": {"rating": None, "maxRating": None, "topPercentage": None, "contests": None, "globalRanking": None, "totalParticipants": None, "solved": None, "updated": None},
 }
 Q_CONTEST = ("query userContestRankingInfo($username: String!) { userContestRanking(username: $username) "
-             "{ attendedContestsCount rating globalRanking totalParticipants topPercentage } }")
+             "{ attendedContestsCount rating globalRanking totalParticipants topPercentage } "
+             "userContestRankingHistory(username: $username) { attended rating } }")
 Q_SOLVED = ("query userSolved($username: String!) { matchedUser(username: $username) "
             "{ submitStatsGlobal { acSubmissionNum { difficulty count } } } }")
 
@@ -76,8 +77,9 @@ def codeforces(handle):
     if u.get("rating") is None:
         raise RuntimeError("that Codeforces handle has no rating yet")
     last = rows[-1] if rows else None
+    peak = max([r for r in (u["rating"], u.get("maxRating")) if r is not None])
     return {
-        "rating": u["rating"], "maxRating": u.get("maxRating"), "rank": u.get("rank"), "maxRank": u.get("maxRank"),
+        "rating": peak, "maxRating": u.get("maxRating"), "rank": u.get("rank"), "maxRank": u.get("maxRank"),
         "contests": len(rows),
         "last": {"name": last["contestName"], "change": last["newRating"] - last["oldRating"],
                  "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(last["ratingUpdateTimeSeconds"]))} if last else None,
@@ -94,9 +96,12 @@ def leetcode(handle):
             raise RuntimeError("LeetCode: " + str(out["errors"][0].get("message")))
         return out["data"]
 
-    ranking = gql(Q_CONTEST).get("userContestRanking")
+    contest_data = gql(Q_CONTEST)
+    ranking = contest_data.get("userContestRanking")
     if not ranking or ranking.get("rating") is None:
         raise RuntimeError("that LeetCode handle has no contest rating yet")
+    hist = contest_data.get("userContestRankingHistory") or []
+    peak = max([round(r["rating"]) for r in hist if r.get("attended") and r.get("rating") is not None] + [round(ranking["rating"])])
     solved = None
     try:
         user = gql(Q_SOLVED).get("matchedUser") or {}
@@ -106,7 +111,7 @@ def leetcode(handle):
     except RuntimeError as e:                         # the solved count is a nice-to-have; the rating is what matters
         log(f"  leetcode: solved count skipped ({e})")
     return {
-        "rating": round(ranking["rating"]), "topPercentage": ranking.get("topPercentage"), "contests": ranking.get("attendedContestsCount"),
+        "rating": peak, "maxRating": peak, "topPercentage": ranking.get("topPercentage"), "contests": ranking.get("attendedContestsCount"),
         "globalRanking": ranking.get("globalRanking"), "totalParticipants": ranking.get("totalParticipants"), "solved": solved,
         "updated": now(),
     }

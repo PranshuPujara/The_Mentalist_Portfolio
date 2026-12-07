@@ -1033,12 +1033,18 @@ h1 .redact {
   }
 }
 
-.printcard svg {
+.printcard svg,
+.printcard .pc-back img {
   display: block;
   width: 100%;
   height: auto;
   border: 1px solid var(--rule);
   color: var(--ink)
+}
+
+.printcard .pc-back img {
+  aspect-ratio: 120 / 150;
+  object-fit: cover;
 }
 
 .printcard figcaption {

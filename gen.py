@@ -63,7 +63,14 @@ def fingerprint():
 
 
 def print_back():
-    """The other side of the print card: a faceless figure in a three-piece suit, marked in red pen. Original artwork; the colours come from --pb-* so it follows the theme."""
+    """The other side of the print card: uses images/print-back.jpg when present, or the original faceless SVG fallback."""
+    img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "print-back.jpg")
+    if os.path.isfile(img_path):
+        mime, w, h = image_info(img_path)
+        with open(img_path, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+        size = f' width="{w}" height="{h}"' if w and h else ""
+        return f'<img src="data:{mime};base64,{b64}" alt="Evidence photograph on the back of the print card."{size} loading="lazy" decoding="async">'
     return (
         '<svg viewBox="0 0 120 150" role="img" aria-label="An evidence photograph of a faceless figure in a three-piece suit, a red pen smile drawn over the head.">'
         '<defs><linearGradient id="pb-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pb-bg1)"/><stop offset="1" stop-color="var(--pb-bg2)"/></linearGradient>'

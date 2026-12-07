@@ -62,6 +62,30 @@ def fingerprint():
             f'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".88">{body}</g></svg>')
 
 
+def print_back():
+    """The other side of the print card: a faceless figure in a three-piece suit, marked in red pen. Original artwork; the colours come from --pb-* so it follows the theme."""
+    return (
+        '<svg viewBox="0 0 120 150" role="img" aria-label="An evidence photograph of a faceless figure in a three-piece suit, a red pen smile drawn over the head.">'
+        '<defs><linearGradient id="pb-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pb-bg1)"/><stop offset="1" stop-color="var(--pb-bg2)"/></linearGradient>'
+        '<radialGradient id="pb-vg" cx=".5" cy=".42" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs>'
+        '<rect width="120" height="150" fill="url(#pb-bg)"/>'
+        '<path d="M6 150L12 124Q18 108 44 101L60 112L76 101Q102 108 108 124L114 150Z" fill="var(--pb-suit)"/>'
+        '<path d="M45 111L60 136L75 111L78 150H42Z" fill="var(--pb-vest)"/>'
+        '<path d="M46 100L60 109L74 100L75 111L60 136L45 111Z" fill="var(--pb-shirt)"/>'
+        '<path d="M57 109H63L65 133L60 141L55 133Z" fill="var(--pb-tie)"/>'
+        '<path d="M44 101L34 128L50 140M76 101L86 128L70 140" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4" stroke-linejoin="round"/>'
+        '<circle cx="60" cy="144" r="1.4" fill="var(--pb-shirt)" opacity=".7"/><circle cx="60" cy="149" r="1.4" fill="var(--pb-shirt)" opacity=".7"/>'
+        '<path d="M52 82H68L69 104L60 110L51 104Z" fill="var(--pb-skin)"/><path d="M52 90Q60 96 68 90V84H52Z" fill="#000" opacity=".16"/>'
+        '<ellipse cx="60" cy="58" rx="22" ry="27" fill="var(--pb-skin)"/>'
+        '<path d="M37 54Q36 28 60 26Q84 28 83 54Q78 40 60 40Q42 40 37 54Z" fill="var(--pb-hair)"/>'
+        '<rect width="120" height="150" fill="url(#pb-vg)"/>'
+        '<g fill="none" stroke="var(--pb-mark)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".92">'
+        '<path d="M64 27C86 28 92 49 88 63C84 81 66 90 51 86C34 82 28 62 33 47C38 33 52 26 68 30"/>'
+        '<path d="M46 67Q60 82 75 66"/></g>'
+        '<g fill="var(--pb-mark)" opacity=".92"><circle cx="49.5" cy="50" r="3.1"/><circle cx="71" cy="49.5" r="3.1"/></g>'
+        '</svg>')
+
+
 # ------------------------------------------------------------------ case 001
 def forge():
     chips = [("Codeforces", "cf", 74), ("LeetCode", "lc", 165), ("GeeksforGeeks", "gf", 256)]

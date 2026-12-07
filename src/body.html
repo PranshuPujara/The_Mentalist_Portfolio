@@ -11,82 +11,120 @@
 <a class="skip" href="#main">Skip to the file</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <filter id="ink" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="t"/>
-    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 2.35" result="m"/>
-    <feComposite in="SourceGraphic" in2="m" operator="in"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="t" />
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.7 2.35" result="m" />
+    <feComposite in="SourceGraphic" in2="m" operator="in" />
   </filter>
 </svg>
 
 <header class="bar is-top" id="bar">
   <a class="brand" href="#top">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#C9A85A" stroke-width="1.6"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#C9A85A" stroke-width=".9" stroke-dasharray="1.6 2.4"/><text x="16" y="20.6" text-anchor="middle" font-family="PJ Serif, Georgia, serif" font-style="italic" font-size="12.5" fill="#C9A85A">{{INITIALS}}</text></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="14.5" fill="none" stroke="#C9A85A" stroke-width="1.6" />
+      <circle cx="16" cy="16" r="11.5" fill="none" stroke="#C9A85A" stroke-width=".9" stroke-dasharray="1.6 2.4" /><text
+        x="16" y="20.6" text-anchor="middle" font-family="PJ Serif, Georgia, serif" font-style="italic" font-size="12.5"
+        fill="#C9A85A">{{INITIALS}}</text>
+    </svg>
     <span>{{NAME}}</span>
   </a>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#subject">Subject</a><a href="#cases">Cases</a><a href="#toolkit">Toolkit</a><a href="#evidence">Evidence</a><a href="#palace">Palace</a><a href="#contact">Contact</a>
+    <a href="#subject">Subject</a><a href="#cases">Cases</a><a href="#toolkit">Toolkit</a><a
+      href="#evidence">Evidence</a><a href="#palace">Palace</a><a href="#contact">Contact</a>
     <span class="nav-ink" id="navInk" aria-hidden="true"></span>
   </nav>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Index</button>
   <button class="tbtn" id="theme" type="button" aria-label="Switch to the night file">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5 A8.5 8.5 0 0 1 12 20.5 Z" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5 A8.5 8.5 0 0 1 12 20.5 Z" fill="currentColor" />
+    </svg>
   </button>
 </header>
 <nav class="menu" id="menu" aria-label="Sections">
-  <a href="#subject"><span>01</span>Subject</a><a href="#cases"><span>02</span>Cases</a><a href="#toolkit"><span>03</span>Toolkit</a>
-  <a href="#evidence"><span>04</span>Evidence</a><a href="#palace"><span>05</span>Palace</a><a href="#contact"><span>06</span>Contact</a>
+  <a href="#subject"><span>01</span>Subject</a><a href="#cases"><span>02</span>Cases</a><a
+    href="#toolkit"><span>03</span>Toolkit</a>
+  <a href="#evidence"><span>04</span>Evidence</a><a href="#palace"><span>05</span>Palace</a><a
+    href="#contact"><span>06</span>Contact</a>
 </nav>
 
 {{TOUR}}
 
 <div class="hero-pin">
-<section class="hero" id="top" aria-labelledby="name">
-  <div class="wall" aria-hidden="true"></div>
-  <div class="hero-inner" id="heroInner">
-    <article class="sheet">
-      <svg class="clip" viewBox="-6 -4 36 76" fill="none" stroke="#8C7B5A" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M8 40 V-2 A7 7 0 0 1 22 -2 V44 A13 13 0 0 1 -4 44 V8" transform="translate(0 6)"/></svg>
-      <p class="typed">{{HERO_TYPED_1}}</p>
-      <p class="typed typed--sub">{{HERO_TYPED_2}}</p>
-      <i class="rule2" aria-hidden="true"></i>
-      <h1 id="name"><span class="redact r1"><span>{{FIRST}}</span></span><span class="redact r2"><span>{{LAST}}</span></span></h1>
-      <i class="dash" aria-hidden="true"></i>
-      <p class="role"><span class="redact r3"><span>{{ROLE_1}}</span></span><span class="redact r4"><span>{{ROLE_2}}</span></span></p>
-      <p class="quote"><span class="w w1">{{QUOTE_1}}</span><span class="w w2">{{QUOTE_2}}</span></p>
-      <div class="stamp" aria-hidden="true">{{STAMP}}</div>
-      <i id="hp0" class="anchor" aria-hidden="true"></i>
-    </article>
-    <nav class="tags" aria-label="Open cases">
-      {{TAGS}}
-    </nav>
-  </div>
-  <svg class="hero-thread" id="heroThread" aria-hidden="true"></svg>
-  <p class="tape">{{TAPE}}</p>
-  <a class="cue" href="#subject"><i aria-hidden="true"></i>Open the file</a>
-  <div class="tear-w" aria-hidden="true"><div class="tear" style="clip-path:{{TEAR}}"></div></div>
-</section>
+  <section class="hero" id="top" aria-labelledby="name">
+    <div class="wall" aria-hidden="true"></div>
+    <div class="hero-inner" id="heroInner">
+      <article class="sheet">
+        <svg class="clip" viewBox="-6 -4 36 76" fill="none" stroke="#8C7B5A" stroke-width="3.6" stroke-linecap="round"
+          aria-hidden="true">
+          <path d="M8 40 V-2 A7 7 0 0 1 22 -2 V44 A13 13 0 0 1 -4 44 V8" transform="translate(0 6)" />
+        </svg>
+        <p class="typed">{{HERO_TYPED_1}}</p>
+        <p class="typed typed--sub">{{HERO_TYPED_2}}</p>
+        <i class="rule2" aria-hidden="true"></i>
+        <h1 id="name"><span class="redact r1"><span>{{FIRST}}</span></span><span
+            class="redact r2"><span>{{LAST}}</span></span></h1>
+        <i class="dash" aria-hidden="true"></i>
+        <p class="role"><span class="redact r3"><span>{{ROLE_1}}</span></span><span
+            class="redact r4"><span>{{ROLE_2}}</span></span></p>
+        <p class="quote"><span class="w w1">{{QUOTE_1}}</span><span class="w w2">{{QUOTE_2}}</span></p>
+        <div class="stamp" aria-hidden="true">{{STAMP}}</div>
+        <i id="hp0" class="anchor" aria-hidden="true"></i>
+      </article>
+      <nav class="tags" aria-label="Open cases">
+        {{TAGS}}
+      </nav>
+    </div>
+    <svg class="hero-thread" id="heroThread" aria-hidden="true"></svg>
+    <p class="tape">{{TAPE}}</p>
+    <a class="cue" href="#subject"><i aria-hidden="true"></i>Open the file</a>
+    <div class="tear-w" aria-hidden="true">
+      <div class="tear" style="clip-path:{{TEAR}}"></div>
+    </div>
+  </section>
 </div>
 
 <main class="page" id="main">
-  <svg id="rail" aria-hidden="true"><path class="ghost"/><g id="railShade"></g><g id="railLive"></g></svg>
+  <svg id="rail" aria-hidden="true">
+    <path class="ghost" />
+    <g id="railShade"></g>
+    <g id="railLive"></g>
+  </svg>
 
-  <div class="lead"><i class="pin" data-pin></i><p>Turn the page. The red thread goes all the way down.</p></div>
+  <div class="lead"><i class="pin" data-pin></i>
+    <p>Turn the page. The red thread goes all the way down.</p>
+  </div>
 
   <!-- ===================================================== cold read -->
   <section class="cold" id="cold" aria-labelledby="h-cold">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-cold">Before the file, a cold read.</h2><p class="sd">Everything below comes from your own browser, and goes nowhere else.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-cold">Before the file, a cold read.</h2>
+      <p class="sd">Everything below comes from your own browser, and goes nowhere else.</p>
+    </header>
     <div class="cold-sheet paper" id="coldSheet" data-state="sealed">
-      <div class="cs-head"><p class="typed">Subject: you. Source: this window. Sealed until you ask.</p><button class="cold-go" id="coldGo" type="button">Read me</button></div>
+      <div class="cs-head">
+        <p class="typed">Subject: you. Source: this window. Sealed until you ask.</p><button class="cold-go" id="coldGo"
+          type="button">Read me</button>
+      </div>
       <ol class="cs-obs" id="coldObs" aria-live="polite">
-        <li><span class="t"></span><i class="bar" style="--w:58%"></i></li><li><span class="t"></span><i class="bar" style="--w:74%"></i></li><li><span class="t"></span><i class="bar" style="--w:66%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:82%"></i></li><li><span class="t"></span><i class="bar" style="--w:70%"></i></li><li><span class="t"></span><i class="bar" style="--w:52%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:58%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:74%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:66%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:82%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:70%"></i></li>
+        <li><span class="t"></span><i class="bar" style="--w:52%"></i></li>
       </ol>
       <div class="cs-ded" id="coldDed" hidden></div>
-      <p class="cs-how">Most of what looks like mind reading is attention. That is also most of engineering. If I got any of it wrong, tell me how. It rarely happens.</p>
+      <p class="cs-how">Most of what looks like mind reading is attention. That is also most of engineering. If I got
+        any of it wrong, tell me how. It rarely happens.</p>
     </div>
   </section>
 
   <!-- ===================================================== subject -->
   <section class="sec" id="subject" aria-labelledby="h-subject">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-subject">The Subject</h2><p class="sd">{{SUBJECT_LEDE}}</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-subject">The Subject</h2>
+      <p class="sd">{{SUBJECT_LEDE}}</p>
+    </header>
     <div class="subject-grid">
       <div class="folder paper">
         <p class="typed">{{FILED_BY}}</p>
@@ -94,10 +132,22 @@
           {{FIELDS}}
         </dl>
       </div>
-      <figure class="printcard" id="print">
-        <svg class="clip" viewBox="-6 -4 36 76" fill="none" stroke="#8C7B5A" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M8 40 V-2 A7 7 0 0 1 22 -2 V44 A13 13 0 0 1 -4 44 V8" transform="translate(0 6)"/></svg>
-        {{FINGERPRINT}}
-        <figcaption>print on file</figcaption>
+      <figure class="printcard" id="print" role="button" tabindex="0" aria-pressed="false"
+        aria-label="Fingerprint card. Press to turn it over." title="Turn it over">
+        <div class="pc-flip">
+          <div class="pc-face pc-front">
+            <svg class="clip" viewBox="-6 -4 36 76" fill="none" stroke="#8C7B5A" stroke-width="3.6"
+              stroke-linecap="round" aria-hidden="true">
+              <path d="M8 40 V-2 A7 7 0 0 1 22 -2 V44 A13 13 0 0 1 -4 44 V8" transform="translate(0 6)" />
+            </svg>
+            {{FINGERPRINT}}
+            <figcaption>print on file</figcaption>
+          </div>
+          <div class="pc-face pc-back" aria-hidden="true">
+            {{PRINT_BACK}}
+            <figcaption>still open</figcaption>
+          </div>
+        </div>
       </figure>
     </div>
     <blockquote class="words">
@@ -108,7 +158,11 @@
 
   <!-- ===================================================== cases -->
   <section class="sec" id="cases" aria-labelledby="h-cases">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-cases">Three Open Cases</h2><p class="sd">Three builds. Each began with a problem that turned out to be more interesting than it first looked.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-cases">Three Open Cases</h2>
+      <p class="sd">Three builds. Each began with a problem that turned out to be more interesting than it first looked.
+      </p>
+    </header>
     {{CASES}}
     <!-- CASE 000: sealed. To be opened on the day it is solved. -->
     <button class="sealed paper" id="sealed" type="button">
@@ -119,7 +173,10 @@
 
   <!-- ===================================================== toolkit -->
   <section class="sec" id="toolkit" aria-labelledby="h-toolkit">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-toolkit">The Detective’s Toolkit</h2><p class="sd">Every instrument, and which case used it. Pick a case and the rest step back.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-toolkit">The Detective’s Toolkit</h2>
+      <p class="sd">Every instrument, and which case used it. Pick a case and the rest step back.</p>
+    </header>
     <div class="kit-pick" id="kitPick" role="group" aria-label="Show which instruments each case used">
       <span>Show what each case used:</span>
       <button type="button" aria-pressed="true" data-f="">All</button>
@@ -130,7 +187,10 @@
 
   <!-- ===================================================== evidence -->
   <section class="sec" id="evidence" aria-labelledby="h-evidence">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-evidence">The Evidence Room</h2><p class="sd">Collected, not claimed.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-evidence">The Evidence Room</h2>
+      <p class="sd">Collected, not claimed.</p>
+    </header>
     <div class="sync" id="sync" data-state="cold">
       <button class="cup" id="cup" type="button" aria-label="Ask the witnesses again">{{CUP}}</button>
       <p class="sync-t typed" id="syncT" role="status" aria-live="polite">Figures as last verified by hand.</p>
@@ -142,9 +202,15 @@
 
   <!-- ===================================================== palace -->
   <section class="sec" id="palace" aria-labelledby="h-palace">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-palace">The Memory Palace</h2><p class="sd">Six rooms I keep returning to. Take the walk.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-palace">The Memory Palace</h2>
+      <p class="sd">Six rooms I keep returning to. Take the walk.</p>
+    </header>
     <div class="palace-wrap paper">
-      <div class="hdr"><p class="hand">Floor plan, as remembered.</p><button class="walk" id="walk" type="button">Walk the palace</button></div>
+      <div class="hdr">
+        <p class="hand">Floor plan, as remembered.</p><button class="walk" id="walk" type="button">Walk the
+          palace</button>
+      </div>
       <div class="plan" id="plan">
         <ol class="palace" id="palace-rooms" aria-label="The rooms, in walking order">{{PALACE}}</ol>
         <i class="pace" id="pace" aria-hidden="true"></i>
@@ -155,7 +221,10 @@
 
   <!-- ===================================================== notebook -->
   <section class="sec" id="contact" aria-labelledby="h-contact">
-    <header class="sh"><i class="pin" data-pin></i><h2 id="h-contact">Every bug is a confession.</h2><p class="sd">The trick is knowing how to ask.</p></header>
+    <header class="sh"><i class="pin" data-pin></i>
+      <h2 id="h-contact">Every bug is a confession.</h2>
+      <p class="sd">The trick is knowing how to ask.</p>
+    </header>
     <div class="notebook paper">
       <i class="holes" aria-hidden="true"></i><i class="ribbon" aria-hidden="true"></i>
       <p class="nb-top">Field notes, in progress.</p>
@@ -176,7 +245,12 @@
 
   <footer class="foot">
     <button class="door" id="door" type="button" data-pin aria-label="Open Case 000">
-      <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.7" style="fill:var(--red)"/><circle cx="4.1" cy="4.8" r=".8" fill="#F6ECD4"/><circle cx="7.9" cy="4.8" r=".8" fill="#F6ECD4"/><path d="M3.4 7.2 Q6 10 8.6 7.2" fill="none" stroke="#F6ECD4" stroke-width=".9" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <circle cx="6" cy="6" r="5.7" style="fill:var(--red)" />
+        <circle cx="4.1" cy="4.8" r=".8" fill="#F6ECD4" />
+        <circle cx="7.9" cy="4.8" r=".8" fill="#F6ECD4" />
+        <path d="M3.4 7.2 Q6 10 8.6 7.2" fill="none" stroke="#F6ECD4" stroke-width=".9" stroke-linecap="round" />
+      </svg>
     </button>
     <p>The file remains open.</p>
     <p class="r">Drawn and built by hand in HTML, CSS and a little JavaScript.</p>
@@ -194,7 +268,8 @@
     <ul class="obs" id="c0obs"></ul>
     <h3>Deduced</h3>
     <div class="ded" id="c0ded"></div>
-    <p class="how">Most of what looks like mind reading is attention. That is also most of engineering. If I got any of it wrong, tell me how. It rarely happens.</p>
+    <p class="how">Most of what looks like mind reading is attention. That is also most of engineering. If I got any of
+      it wrong, tell me how. It rarely happens.</p>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

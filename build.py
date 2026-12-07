@@ -27,7 +27,8 @@ DIST = os.path.join(HERE, "dist")
 
 DARK = ("--desk:#0F0A08;--paper:#F3E9D2;--paper2:#E7D6AE;--ink:#2A2420;--ink2:#5E5142;--burg:#7A1F2B;--red:#D63A48;--gold:#9C7B33;"
         "--goldl:#C9A85A;--rule:#BBA67B;--edge:#B49C6A;--pen:#262B38;--hi:rgba(255,255,255,.35);--shadow:rgba(0,0,0,.66);--grain:.09;"
-        "--bar:rgba(15,10,8,.84);--onwall:#F1E6CF;--onwall2:#B7A78A;--onwall-red:#EA6A76;color-scheme:dark;")
+        "--bar:rgba(15,10,8,.84);--onwall:#F1E6CF;--onwall2:#B7A78A;--onwall-red:#EA6A76;color-scheme:dark;"
+        "--pb-bg1:#1f3b3a;--pb-bg2:#0c1819;--pb-suit:#0d1014;--pb-vest:#1b1f27;--pb-shirt:#cfc7b2;--pb-tie:#4a4f59;--pb-skin:#9c7a61;--pb-hair:#6b5230;--pb-mark:#e24b59;")
 
 
 def read(name):
@@ -227,7 +228,7 @@ def build(P, out_dir):
         "{{KITPICK}}": "\n      ".join(f'<button type="button" aria-pressed="false" data-f="{i}">00{i} {esc(c["title"])}</button>' for i, c in enumerate(P["cases"], 1)),
         "{{WITNESSES}}": witnesses(P), "{{NOTES}}": notes(P), "{{CONTACT}}": contact(P),
         "{{MAIL}}": f'<p class="mail">{esc(person["email"])}</p>' if person.get("email") else "",
-        "{{FINGERPRINT}}": gen.fingerprint(), "{{CASES}}": cases(P), "{{KIT}}": gen.kit(), "{{LEDGER}}": gen.ledger(),
+        "{{FINGERPRINT}}": gen.fingerprint(), "{{PRINT_BACK}}": gen.print_back(), "{{CASES}}": cases(P), "{{KIT}}": gen.kit(), "{{LEDGER}}": gen.ledger(),
         "{{CUP}}": gen.cup(), "{{TEAR}}": gen.tear(), "{{TOUR}}": tour_scene.tour_html(), "{{PALACE}}": gen.palace(),
     }
     body = read("body.html")
@@ -237,7 +238,8 @@ def build(P, out_dir):
     titles = "{ " + ", ".join(f"{i}: {js_str(c['title'])}" for i, c in enumerate(P["cases"], 1)) + " }"
     likes = "{ " + ", ".join(f"{i}: {js_str(c['visitorLikes'])}" for i, c in enumerate(P["cases"], 1)) + " }"
     tourjs = re.sub(r"\{\{\s*BEATS\s*\}\}", lambda _: beats(P), read("tour.js"))
-    mainjs = read("main.js").replace("{{TITLES}}", titles).replace("{{LIKES}}", likes)
+    mainjs = re.sub(r"\{\{\s*TITLES\s*\}\}", lambda _: titles, read("main.js"))
+    mainjs = re.sub(r"\{\{\s*LIKES\s*\}\}", lambda _: likes, mainjs)
     initials = person["initials"].replace("&", "").replace("<", "").replace(">", "")
     title, desc = esc(P["site"]["title"]), esc(P["site"]["description"])
     html = f"""<!DOCTYPE html>

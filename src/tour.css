@@ -5,9 +5,9 @@
 }
 
 .has-tour {
-  --tl: 2100;
-  --pin: calc((var(--tl) - 100) * .1vh);
-  --pin: calc((var(--tl) - 100) * .1svh);
+  --tl: 1830;
+  --pin: 200vh;
+  --pin: 200svh;
   --hold: 110vh;
   --hold: 110svh
 }

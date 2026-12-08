@@ -371,13 +371,16 @@
   }
 
   /* ---------- scroll drives time; a little inertia so it feels filmed, not scrubbed ---------- */
-  /* The walk-in button's own clock. The approach to the gate covers little ground per unit of progress (the camera moves 85 of ~4700 units in the first 13%), so at an even pace it
-     crawls; here that stretch runs about 2.4 times as fast and eases into the normal pace by the door. Scrolling by hand is not affected: the reader sets that pace. */
+  /* The scroll-to-film mapping. The approach to the gate covers little ground per unit of progress (the camera moves 85 of ~4700 units in the first 13%), so at an even
+     pace it crawls. Here that stretch takes about 42% of the scrolling it would take at an even pace (the film runs 2.4 times as fast through it), easing into the normal
+     pace by the door; everything after it keeps the pace it had. toP turns a scroll fraction into film progress, toT does the reverse. The Walk in button moves through
+     scroll fractions at a steady rate, so it gets the same speed-up. */
   const autoRate = p => 1 + 1.4 * (1 - sstep(.17, .27, p));
   const AW = [0]; for (let i = 1; i <= 400; i++) AW[i] = AW[i - 1] + 1 / 400 / autoRate((i - .5) / 400);
   const awOf = p => { const x = clamp(p) * 400, i = Math.min(399, Math.floor(x)); return AW[i] + (AW[i + 1] - AW[i]) * (x - i); };
   const awInv = w => { let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (awOf(m) < w) lo = m; else hi = m; } return (lo + hi) / 2; };
-  const AUTO_MS = 55400;                    // the "Walk in" button plays the whole film in about 55 seconds (the stretch before the door is sped up, see autoRate) (scrolling by hand is slower: see --tl)
+  const toT = p => awOf(p) / AW[400], toP = t => t <= 0 ? 0 : t >= 1 ? 1 : awInv(t * AW[400]);
+  const AUTO_MS = 55400;                    // the "Walk in" button plays the whole film in about 55 seconds (the stretch before the door is quicker: see autoRate)
   const VMAX = .19;                         // progress per second: only a violent flick is held back
   const VBACK = .11;                        // walking back out of the film is slower still (a little over a screen of scrolling per second, so ordinary scrolling is untouched): the scenery behind the lens has to be drawn again, and a flick must not outrun it
   let target = 0, cur = 0, raf = 0, lastT = 0, maxP = 0, restartBtn = null, restarting = false, zooming = false, stableT = 0, stablePage = false, auto = null, lastCur = 0, mv = false, mvT = 0, rew = false, rewT = 0;
@@ -401,7 +404,7 @@
   }
   let jumped = false;
   function readScroll() {
-    const t = clamp((scrollY - top0) / L);
+    const t = toP(clamp((scrollY - top0) / L));
     if (t > maxP) maxP = t;                              // the furthest the walk has gone: it only goes one way
     if (Math.abs(t - target) > .15) jumped = true;      // a link, the scrollbar or End: cut there, do not glide through the film
     target = t; pin();
@@ -432,7 +435,7 @@
     const dt = Math.min(.08, (now - (lastT || now)) / 1000); lastT = now;
     if (auto && !auto.paused) {
       const t = clamp((now - auto.t0) / auto.dur), e = .72 * t + .28 * (t * t * (3 - 2 * t));
-      scrollTo({ top: top0 + awInv(lerp(awOf(auto.from), AW[400], e)) * L, behavior: 'instant' });
+      scrollTo({ top: top0 + lerp(auto.from, 1, e) * L, behavior: 'instant' });
       readScroll(); cur = target;
       if (t >= 1) { auto = null; ui(); }
     } else {
@@ -501,7 +504,7 @@
      Walking the film backwards means drawing, at once and at close range, everything that was dropped behind the lens on the way in. No browser can do that within a
      frame, so the walk does not go backwards at all: it only goes on. Scrolling up inside the film does nothing (a short note says why), and "Start over" is the way back:
      it dips to dark, lands on the first frame with the gate already drawn, and the walk begins again. The case file below the film scrolls both ways as usual. */
-  const floorY = () => top0 + maxP * L;
+  const floorY = () => top0 + toT(maxP) * L;
   const isLocked = slack => maxP > .01 && !restarting && !zooming && scrollY < floorY() + slack + (slack < 0 ? 0 : 2);
   restartBtn = document.createElement('button');
   restartBtn.type = 'button'; restartBtn.className = 'hud-b'; restartBtn.id = 'restart'; restartBtn.hidden = true;
@@ -625,7 +628,7 @@
   async function settleZoom() {
     const t = stableT, inPage = stablePage;
     layout();
-    if (!inPage) scrollTo({ top: top0 + clamp(t) * L, behavior: 'instant' });
+    if (!inPage) scrollTo({ top: top0 + toT(clamp(t)) * L, behavior: 'instant' });
     zooming = false; readScroll(); jumped = false;
     wSeen = innerWidth; dSeen = devicePixelRatio;
     const pts = target < .97 ? [target + .04, target + .02] : [];
@@ -641,7 +644,7 @@
       if (!zooming) { zooming = true; veilBusy = true; stage.classList.add('veil'); }
       clearTimeout(rz); rz = setTimeout(settleZoom, 280);
     } else if (!zooming) {
-      clearTimeout(rz); rz = setTimeout(() => { const t = stableT, inPage = stablePage; layout(); if (!inPage && maxP > .01) scrollTo({ top: top0 + clamp(t) * L, behavior: 'instant' }); readScroll(); cur = target; render(cur); }, 120);
+      clearTimeout(rz); rz = setTimeout(() => { const t = stableT, inPage = stablePage; layout(); if (!inPage && maxP > .01) scrollTo({ top: top0 + toT(clamp(t)) * L, behavior: 'instant' }); readScroll(); cur = target; render(cur); }, 120);
     }
   };
   addEventListener('resize', relayout);
@@ -673,7 +676,7 @@
   window.PJTour = {
     endY: () => top0 + L,
     p: () => cur,
-    snap: p => { auto = null; maxP = 0; scrollTo({ top: top0 + clamp(p) * L, behavior: 'instant' }); readScroll(); cur = target; render(cur); },
+    snap: p => { auto = null; maxP = 0; scrollTo({ top: top0 + toT(clamp(p)) * L, behavior: 'instant' }); readScroll(); cur = target; render(cur); },
     play, skip,
   };
 }

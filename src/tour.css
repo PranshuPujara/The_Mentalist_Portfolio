@@ -5,9 +5,11 @@
 }
 
 .has-tour {
-  --tl: 1700;
+  --tl: 2100;
   --pin: calc((var(--tl) - 100) * .1vh);
-  --pin: calc((var(--tl) - 100) * .1svh)
+  --pin: calc((var(--tl) - 100) * .1svh);
+  --hold: 110vh;
+  --hold: 110svh
 }
 
 .has-tour .tour {
@@ -36,18 +38,88 @@
 }
 
 /* The film is shown once it has been laid out and drawn for the first time (class "ready", set by tour.js). Without this the first frame is half built: no floor yet, the menu still showing. */
-.has-tour .stage:not(.ready) {
+/* The film is drawn while it is still covered: the cover is a hair short of opaque on purpose, so the browser treats what is under it as visible and rasters the gate and the first corridor before anyone sees them. It lifts when the film has been walked through once, off screen (see warm() in tour.js). */
+.has-tour .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #090504;
+  pointer-events: none;
   opacity: 0;
-  animation: stageIn .01s 3s forwards
+  transition: opacity .6s var(--ease)
 }
 
-.has-tour .stage.ready {
-  transition: opacity .45s var(--ease)
+.has-tour .stage:not(.ready)::after {
+  opacity: .997;
+  transition: none;
+  animation: coverOff .01s 4s forwards
 }
 
-@keyframes stageIn {
+@keyframes coverOff {
+  to {
+    opacity: 0
+  }
+}
+
+/* walking back reads as a tape being rewound; what is still being drawn under it is not seen as a fault */
+.has-tour .stage.rew::after {
+  opacity: .6;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px), #090504;
+  transition-duration: .16s
+}
+
+.has-tour .stage.rew::before {
+  content: "\25C4\25C4  REWIND";
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  z-index: 61;
+  font: 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .24em;
+  color: rgba(240, 225, 200, .85);
+  pointer-events: none;
+  animation: rewBlink 1s steps(2, jump-none) infinite
+}
+
+@keyframes rewBlink {
+  50% {
+    opacity: .35
+  }
+}
+
+.has-tour .stage.veil::after {
+  opacity: .997;
+  transition-duration: .24s
+}
+
+.has-tour .stage:not(.ready)::before {
+  content: "Opening the case file";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 61;
+  text-align: center;
+  font: 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .22em;
+  text-transform: none;
+  color: rgba(240, 225, 200, .5);
+  opacity: 0;
+  animation: coverNote .6s .7s forwards, coverOff .01s 4s forwards;
+  pointer-events: none
+}
+
+@keyframes coverNote {
   to {
     opacity: 1
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .has-tour .stage::after {
+    transition: none
   }
 }
 
@@ -116,6 +188,11 @@
 
 .bb.still *,
 .pl-leaf.still * {
+  animation-play-state: paused !important
+}
+
+.stage.mv .bb *,
+.stage.mv .pl-leaf * {
   animation-play-state: paused !important
 }
 
@@ -970,27 +1047,75 @@
   background: linear-gradient(180deg, rgba(9, 5, 4, .62), rgba(9, 5, 4, 0) 120px), linear-gradient(0deg, rgba(9, 5, 4, .6), rgba(9, 5, 4, 0) 230px)
 }
 
-.hud-b {
-  pointer-events: auto;
+.hud-act {
+  pointer-events: none;
   position: absolute;
   top: max(20px, 3svh);
   right: max(16px, 3vw);
+  left: max(16px, 3vw);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px
+}
+
+.hud-b {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font: 13px/1 var(--type);
   color: #F1E6CF;
-  padding: 11px 14px 12px;
+  min-height: 40px;
+  padding: 0 15px;
   border: 1px solid rgba(241, 230, 207, .38);
   border-radius: 2px;
   background: rgba(10, 6, 4, .66);
-  transition: border-color .25s, background-color .25s, opacity .3s
+  cursor: pointer;
+  transition: border-color .25s, background-color .25s, color .25s, transform .15s, opacity .3s
+}
+
+.hud-b svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform .25s var(--ease)
 }
 
 .hud-b:hover {
   border-color: var(--goldl);
-  background: rgba(10, 6, 4, .75)
+  background: rgba(10, 6, 4, .8)
 }
 
-#pause {
-  right: calc(max(16px, 3vw) + 148px)
+.hud-b:active {
+  transform: translateY(1px)
+}
+
+.hud-b:focus-visible {
+  outline: 2px solid var(--goldl);
+  outline-offset: 3px
+}
+
+.hud-b[hidden] {
+  display: none
+}
+
+#skip {
+  border-color: var(--goldl);
+  color: #F6EEDB;
+  background: rgba(40, 28, 12, .78)
+}
+
+#skip:hover {
+  background: rgba(70, 48, 18, .88)
+}
+
+#skip:hover svg {
+  transform: translateX(3px)
+}
+
+#restart:hover svg {
+  transform: rotate(-70deg)
 }
 
 .tc {
@@ -1030,6 +1155,15 @@
   visibility: hidden
 }
 
+/* the bar is a full-width strip above the film's buttons: while the film plays only its logo takes clicks, so Skip, Pause and Start over (underneath it) can be pressed */
+.has-tour.tour-on .bar {
+  pointer-events: none
+}
+
+.has-tour.tour-on .bar .brand {
+  pointer-events: auto
+}
+
 .has-tour .bar .nav,
 .has-tour .bar .menu-btn,
 .has-tour .bar .tbtn {
@@ -1043,10 +1177,11 @@
   margin-top: calc(-100svh - var(--pin))
 }
 
+/* the hero is pinned for the last tenth of the film, and then held for --hold more once the film has ended, so the name is unmasked while the page is still standing still */
 .has-tour .hero-pin::after {
   content: "";
   display: block;
-  height: var(--pin)
+  height: calc(var(--pin) + var(--hold))
 }
 
 .has-tour .hero {
@@ -1083,14 +1218,14 @@
     padding: 14px 22px 15px
   }
 
-  .hud-b {
-    font-size: 12px;
-    padding: 10px 12px 11px
+  .hud-act {
+    top: calc(max(20px, 3svh) + 52px)
   }
 
-  #pause {
-    right: auto;
-    left: max(16px, 3vw)
+  .hud-b {
+    font-size: 12px;
+    padding: 0 12px;
+    min-height: 38px
   }
 
   .tc {
@@ -1121,7 +1256,7 @@
 
 .has-tour .r1,
 .has-tour .r2 {
-  --ld: 1.15s
+  --ld: .9s
 }
 
 .has-tour .r1::after,
@@ -1131,37 +1266,37 @@
 }
 
 .has-tour .r1 {
-  --d: .5s
+  --d: .2s
 }
 
 .has-tour .r2 {
-  --d: 1.3s
+  --d: .7s
 }
 
 .has-tour .r3 {
-  --d: 2.55s
+  --d: 1.35s
 }
 
 .has-tour .r4 {
-  --d: 2.72s
+  --d: 1.5s
 }
 
 .has-tour .w1 {
-  --d: 3.3s
+  --d: 1.8s
 }
 
 .has-tour .w2 {
-  --d: 4.2s
+  --d: 2.2s
 }
 
 .has-tour .stamp {
-  animation-delay: 5s
+  animation-delay: 2.6s
 }
 
 .has-tour .ctag,
 .has-tour .hero-thread .hp,
 .has-tour .hero-thread .live {
-  animation-delay: calc(var(--d, .7s) + 1.9s)
+  animation-delay: calc(var(--d, .7s) + 1s)
 }
 
 @keyframes unmask {
@@ -1176,5 +1311,69 @@
 
   100% {
     transform: scaleX(0)
+  }
+}
+
+/* one way in: the way back is "Start over" */
+.oneway {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, 5svh);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 12px 11px 16px;
+  border: 1px solid rgba(241, 230, 207, .34);
+  border-radius: 2px;
+  background: rgba(10, 6, 4, .9);
+  color: #F1E6CF;
+  font: 14px/1.2 var(--type);
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s
+}
+
+.oneway.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible
+}
+
+.oneway button {
+  font: inherit;
+  color: var(--goldl, #d9b86c);
+  padding: 6px 8px;
+  border: 1px solid rgba(217, 184, 108, .5);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer
+}
+
+.oneway button:hover,
+.oneway button:focus-visible {
+  background: rgba(217, 184, 108, .14)
+}
+
+@media (max-width:760px) {
+  .oneway {
+    width: calc(100vw - 32px);
+    justify-content: space-between;
+    font-size: 13px
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .oneway {
+    transition: none
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .hud-b,
+  .hud-b svg {
+    transition: none
   }
 }

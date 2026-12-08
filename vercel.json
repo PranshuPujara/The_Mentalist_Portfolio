@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 build.py --strict && (python3 scripts/fetch_stats.py || true)",
+  "outputDirectory": "dist"
+}

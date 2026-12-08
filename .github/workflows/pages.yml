@@ -1,11 +1,7 @@
 name: Build and deploy
 
-# Runs on every push to main, every six hours so the live figures stay fresh, and from the "Run workflow" button.
+# Manual trigger only (so pushing to main does not auto-deploy to GitHub Pages).
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:

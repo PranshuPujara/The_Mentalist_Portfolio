@@ -563,6 +563,19 @@
   restartBtn.addEventListener('click', restart);
   note.querySelector('button').addEventListener('click', restart);
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  /* Pinching a trackpad inside the film. A pinch zooms the picture the browser has already drawn, so every large layer of the scene is enlarged or redrawn mid-gesture and the
+     scene, the text included, breaks up. The film is a fixed picture meant to be seen whole, so a pinch inside it is not passed on to the browser (the case file below it can
+     still be pinched). Deliberate zooming is left alone: Ctrl or Cmd with + / - or the mouse wheel, because the film re-lays itself out for those (see settleZoom).
+     Chrome, Edge, Firefox and Brave report a pinch as a wheel event with ctrlKey set while no Ctrl key is actually down; Safari reports it as gesture events. */
+  let ctrlDown = false;
+  addEventListener('keydown', e => { if (e.key === 'Control' || e.key === 'Meta') ctrlDown = true; }, true);
+  addEventListener('keyup', e => { if (e.key === 'Control' || e.key === 'Meta') ctrlDown = false; }, true);
+  addEventListener('blur', () => { ctrlDown = false; });
+  const inFilm = () => scrollY < top0 + L - 2;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey && !ctrlDown && inFilm()) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, { capture: true, passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => addEventListener(t, e => { if (inFilm() && e.cancelable) e.preventDefault(); }, { capture: true, passive: false }));
   const bootHold = e => { if (boot && e.cancelable) e.preventDefault(); };
   addEventListener('wheel', bootHold, { passive: false });
   addEventListener('touchmove', bootHold, { passive: false });

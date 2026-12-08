@@ -27,7 +27,7 @@
     /* "Start over" reloads the page. The flag that says so is kept in two places (sessionStorage is not always available inside an embedded frame; the history entry's state is), and
        until the first frame has been shown the page is held at the very top: leftover scroll momentum from the walk, or a scroll position the browser restores late, must not be
        able to carry the new walk past the title. */
-    let boot = false;
+    let boot = false, bootY = 0;   // while booting (or re-entering the film) the page is held at bootY
     try {
       let flag = false;
       try { flag = !!sessionStorage.getItem('pj-restart'); sessionStorage.removeItem('pj-restart'); } catch (_) { }
@@ -383,7 +383,7 @@
   const AUTO_MS = 55400;                    // the "Walk in" button plays the whole film in about 55 seconds (the stretch before the door is quicker: see autoRate)
   const VMAX = .19;                         // progress per second: only a violent flick is held back
   const VBACK = .11;                        // walking back out of the film is slower still (a little over a screen of scrolling per second, so ordinary scrolling is untouched): the scenery behind the lens has to be drawn again, and a flick must not outrun it
-  let target = 0, cur = 0, raf = 0, lastT = 0, maxP = 0, restartBtn = null, restarting = false, zooming = false, stableT = 0, stablePage = false, auto = null, lastCur = 0, mv = false, mvT = 0, rew = false, rewT = 0;
+  let target = 0, cur = 0, raf = 0, lastT = 0, maxP = 0, restartBtn = null, chapEls = null, chapAt = -1, restarting = false, zooming = false, stableT = 0, stablePage = false, auto = null, lastCur = 0, mv = false, mvT = 0, rew = false, rewT = 0;
   function pin() {
     // the hero is pinned by CSS (position: sticky); all that is left here is hiding the film once the page has fully taken over
     // the film is switched off only once it has scrolled out of the viewport entirely (nothing visible changes), and switched back on a full screen before that on the way
@@ -410,6 +410,7 @@
     target = t; pin();
     if (!zooming) { stableT = t; stablePage = scrollY > top0 + L + 4; }
     if (restartBtn) restartBtn.hidden = !(maxP > .03 && t < .97);
+    if (chapEls) chapUI();
   }
   function ui() {
     pauseBtn.hidden = !auto;
@@ -470,7 +471,7 @@
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('scroll', () => {
-    if (boot && !auto) { if (scrollY > 0) scrollTo({ top: 0, behavior: 'instant' }); return; }
+    if (boot && !auto) { if (Math.abs(scrollY - bootY) > 1) scrollTo({ top: bootY, behavior: 'instant' }); return; }
     if (zooming) return;                                  // a zoom moves the scroll position on its own: it is put back by settleZoom(), not read as the reader's
     if (isLocked(-1)) { scrollTo({ top: floorY(), behavior: 'instant' }); hint(); }   // the scrollbar, a momentum flick, find-in-page: back to where the walk had got to
     readScroll(); if (cur !== target || jumped) kick();
@@ -518,7 +519,7 @@
   skipBtn.before(act); act.append(pauseBtn, restartBtn, skipBtn);
   const note = document.createElement('div');
   note.className = 'oneway'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
-  note.innerHTML = '<span>The walk only goes one way.</span><button type="button">\u21BA Start over</button>';
+  note.innerHTML = '<span>Scrolling back is off in this room. Use the chapters to go back.</span><button type="button">\u21BA Start over</button>';
   document.body.appendChild(note);
   let noteT = 0;
   function hint() {
@@ -538,30 +539,59 @@
     scrollTo({ top: 0, behavior: 'instant' });
     setTimeout(() => location.reload(), 120);
   }
-  async function restart() {
+  /* Going to a place in the film without walking there: Start over (the gate) and the chapter marks both land here. The film dips to dark, the page goes to that spot, everything
+     the film remembers about where it has been is reset, the scene is drawn again around the new spot (the layers that come and go are switched on first, the way a first visit
+     does), and the cover lifts. The one-way floor moves to the chapter, so scrolling on from it works as usual and scrolling back past it still does not. Input is held for the
+     whole time. If anything goes wrong, or it takes too long, the page is reloaded and the walk starts from the gate. */
+  async function enter(p0) {
     if (restarting) return;
-    restarting = true; boot = true; auto = null; note.classList.remove('on');
+    restarting = true; boot = true; bootY = 0; auto = null; note.classList.remove('on'); ui();
     veilBusy = true; stage.classList.add('veil');
     const watchdog = setTimeout(hardRestart, 7000);
     try {
       await wait(260);                                                    // the cover is fully down before anything moves
       if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { } }
-      scrollTo({ top: 0, behavior: 'instant' }); await frames(2);
-      maxP = 0; stableT = 0; stablePage = false; zooming = false; jumped = false;
+      bootY = p0 ? top0 + toT(p0) * L : 0; scrollTo({ top: bootY, behavior: 'instant' }); await frames(2);
+      maxP = 0; stableT = p0; stablePage = false; zooming = false; jumped = false;
       rev = false; lastCz = 0; heroRate = 1; heroFin = false; slowUntil = 0; slowK = 1;
       mv = false; rew = false; stage.classList.remove('mv', 'rew');
-      layout(); readScroll();
-      for (const p of [.27, .13, .04]) { cur = p; render(cur); await frames(2); }   // the layers that come and go along the way are switched back on, then the first frame
-      if (scrollY > 0) scrollTo({ top: 0, behavior: 'instant' });
-      readScroll(); cur = target = 0; jumped = false; rev = false; lastCz = camZ; slowUntil = 0; slowK = 1;
-      render(0); await frames(3); await wait(160);
+      layout(); bootY = p0 ? top0 + toT(p0) * L : 0; scrollTo({ top: bootY, behavior: 'instant' }); readScroll();
+      const pts = p0 < .3 ? [.27, .13, .04].filter(x => x > p0 + .01) : p0 < .5 ? [p0 + .05, p0 + .02] : [p0 + .03];
+      const t0 = performance.now();
+      for (const p of pts) { cur = p; render(cur); await frames(2); }
+      const ft = (performance.now() - t0) / Math.max(1, pts.length * 2 + 2);
+      readScroll(); cur = target; jumped = false; rev = false; lastCz = camZ; slowUntil = 0; slowK = 1;
+      render(cur); await frames(4); await wait(settleFor(ft));            // the cover stays down until the browser has had time to draw the scene: longer on a slow machine
       clearTimeout(watchdog);
     } catch (_) { clearTimeout(watchdog); hardRestart(); return; }
-    stage.classList.remove('veil'); veilBusy = false; restarting = false; ui(); kick();
-    setTimeout(() => { boot = false; }, 600);
+    stage.classList.remove('veil'); veilBusy = false; restarting = false; ui(); chapUI(); kick();
+    setTimeout(() => { boot = false; bootY = 0; }, 600);
   }
+  const restart = () => enter(0);
   restartBtn.addEventListener('click', restart);
   note.querySelector('button').addEventListener('click', restart);
+
+  /* ---------- the chapters: a way back (and ahead) that does not walk the film backwards ---------- */
+  const CHAPTERS = [['The gate', 0], ['The doorway', .285], ['The sleeper', .37], ['The record', .53], ['The board', .73]];
+  const chap = document.createElement('nav');
+  chap.className = 'chap'; chap.setAttribute('aria-label', 'Chapters of the walk');
+  chap.innerHTML = '<ol>' + CHAPTERS.map(([n], i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button></li>`).join('') + '</ol>';
+  $('#hud').appendChild(chap);
+  chapEls = [...chap.querySelectorAll('button')];
+  chapEls.forEach((b, i) => b.addEventListener('click', () => { if (!restarting) enter(CHAPTERS[i][1]); }));
+  let chapT = 0;
+  function chapUI() {
+    let c = 0; CHAPTERS.forEach(([, at], i) => { if (target >= at - .002) c = i; });
+    const show = stage.classList.contains('ready') && !restarting && target < .95 && stage.dataset.gone !== '1' && (target > .012 || maxP > .012);   // the title screen stays clean until the walk has begun
+    chap.classList.toggle('on', show);
+    chapEls.forEach((b, i) => {
+      b.classList.toggle('cur', i === c); b.classList.toggle('seen', i < c || (i > c && CHAPTERS[i][1] <= maxP));
+      if (i === c) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    if (c !== chapAt) {                                                   // a name shows for a moment when the chapter changes (it is always shown on a wide screen)
+      chapAt = c; chap.classList.add('peek'); clearTimeout(chapT); chapT = setTimeout(() => chap.classList.remove('peek'), 2600);
+    }
+  }
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   /* Pinching a trackpad inside the film. A pinch zooms the picture the browser has already drawn, so every large layer of the scene is enlarged or redrawn mid-gesture and the
      scene, the text included, breaks up. The film is a fixed picture meant to be seen whole, so a pinch inside it is not passed on to the browser (the case file below it can
@@ -666,21 +696,26 @@
   const frames = n => new Promise(res => { const f = () => --n <= 0 ? res() : requestAnimationFrame(f); requestAnimationFrame(f); });
   const show = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (boot && scrollY > 0) { scrollTo({ top: 0, behavior: 'instant' }); readScroll(); cur = target; render(cur); }
-    stage.classList.add('ready');
+    stage.classList.add('ready'); if (chapEls) chapUI();
     if (boot) setTimeout(() => { boot = false; try { history.scrollRestoration = 'auto'; } catch (_) { } }, 700);
   }));
   // The film is walked through once, under its cover, before anyone sees it: the gate, the corridor and the first room are drawn, the layers that come and go along the way
   // have been switched on at least once, and the browser has them ready when the first frame is shown (and, if the reader scrolls back to them, a head start).
   let warmed = false;
+  const settleFor = ft => Math.round(clamp(ft * 8, 160, 1400));
   async function warm() {
     if (warmed) return; warmed = true; warming = true;
     layout(); readScroll(); const goal = target, t0 = performance.now();
     const pts = goal < .5 ? [.3, .285, .26, .22, .17, .12, .07, .03] : [goal - .06, goal - .03];
+    let n = 0;
     for (const p of pts) {
       if (performance.now() - t0 > 1500) break;
-      cur = clamp(p); render(cur); await frames(3);
+      cur = clamp(p); render(cur); await frames(3); n += 3;
     }
-    layout(); readScroll(); cur = target; jumped = false; rev = false; lastCz = 0; render(cur); warming = false; show(); if (cur !== target) kick();
+    const ft = (performance.now() - t0) / Math.max(1, n);   // how long a frame takes on this machine
+    layout(); readScroll(); cur = target; jumped = false; rev = false; lastCz = 0; render(cur);
+    await frames(3); await wait(settleFor(ft));                // the cover stays down until the browser has had time to draw what it was just given: longer on a slow machine
+    warming = false; show(); if (cur !== target) kick();
   }
   setTimeout(() => warm(), 1500);   // if the fonts never report in, start anyway
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => warm());

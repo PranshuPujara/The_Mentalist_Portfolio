@@ -1377,3 +1377,147 @@
     transition: none
   }
 }
+
+/* chapters: five marks down the left edge; a name for the chapter you are in, the others on hover or focus */
+.chap {
+  position: absolute;
+  left: max(14px, 2.2vw);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s, visibility 0s .5s
+}
+
+.chap.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .6s .3s, visibility 0s
+}
+
+.chap ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column
+}
+
+.chap li {
+  position: relative
+}
+
+.chap li+li::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: -12px;
+  width: 1px;
+  height: 24px;
+  background: rgba(241, 230, 207, .28)
+}
+
+.chap button {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: #F1E6CF;
+  font: 13px/1 var(--type);
+  cursor: pointer;
+  text-align: left
+}
+
+.chap i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(241, 230, 207, .62);
+  background: rgba(10, 6, 4, .55);
+  transition: background-color .3s, border-color .3s, box-shadow .3s, transform .3s
+}
+
+.chap span {
+  opacity: 0;
+  transform: translateX(-4px);
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .8);
+  transition: opacity .3s, transform .3s
+}
+
+.chap button.seen i {
+  background: rgba(201, 168, 90, .7);
+  border-color: rgba(201, 168, 90, .9)
+}
+
+.chap button.cur i {
+  background: var(--goldl, #C9A85A);
+  border-color: var(--goldl, #C9A85A);
+  box-shadow: 0 0 0 4px rgba(201, 168, 90, .22);
+  transform: scale(1.15)
+}
+
+.chap button.cur span {
+  opacity: 1;
+  transform: none
+}
+
+.chap button:hover span,
+.chap button:focus-visible span {
+  opacity: 1;
+  transform: none
+}
+
+.chap button:hover i {
+  border-color: var(--goldl, #C9A85A)
+}
+
+.chap button:focus-visible {
+  outline: 2px solid var(--goldl, #C9A85A);
+  outline-offset: 1px
+}
+
+@media (max-width:760px),
+(pointer:coarse) {
+  .chap {
+    left: 6px
+  }
+
+  .chap button {
+    padding: 0 10px 0 6px;
+    min-height: 44px
+  }
+
+  .chap span {
+    display: none
+  }
+
+  .chap.peek button.cur span {
+    display: inline;
+    opacity: 1;
+    transform: none;
+    padding: 6px 9px;
+    border-radius: 2px;
+    background: rgba(10, 6, 4, .78);
+    transition: none
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .chap,
+  .chap i,
+  .chap span {
+    transition: none
+  }
+}

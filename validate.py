@@ -95,6 +95,11 @@ def validate(P, base_dir, strict=False):
         need("site.description", site.get("description"), "str")
         if _is_str(site.get("description")) and len(site["description"]) > 200:
             W("site.description: search results and link previews cut descriptions after about 160 characters.")
+        u = site.get("url")
+        if u in (None, ""):
+            W("site.url: add the address the site will live at (https://...), so link previews can show a picture. See docs/deploy.md.")
+        elif not _is_str(u) or not re.match(r"^https?://[^\s/]+\.[^\s/]+", u) or u.startswith("YOUR_"):
+            E("site.url: use the full address, starting with https://, for example https://name.github.io/portfolio/")
 
     sy = P.get("sync", {})
     if not isinstance(sy, dict):

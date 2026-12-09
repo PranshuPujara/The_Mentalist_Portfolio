@@ -21,7 +21,7 @@ Thank you for looking. This repository is two things at once: the author's own p
 
 Run the checks in [Architecture: Testing a change](docs/architecture.md#testing-a-change). In short:
 
-1. `python3 build.py` and `python3 build.py --profile examples/mira/profile.json --out /tmp/example` both finish without errors.
+1. `python3 build.py` and `python3 build.py --profile examples/sheldon/profile.json --out /tmp/example` both finish without errors.
 2. The example's page contains none of the original author's text.
 3. You looked at the result: `python3 scripts/screenshots.py`, plus a phone size, plus a fast scroll in and out of the film.
 4. If you meant no change to the output (a refactor), the page is byte-identical before and after.
@@ -32,7 +32,7 @@ The pull-request checks run the first two for you.
 
 - **Python:** standard library only; readable over clever; a sentence of comment on anything whose reason is not obvious, especially anything that exists because something once broke.
 - **JavaScript and CSS:** no build step, no libraries. Respect the [rendering rules](docs/architecture.md#rendering-rules); if you must break one, say why in the pull request and show the fast-scroll test.
-- **Adding a field to `profile.json`:** it needs a rule in `validate.py`, an entry in `profile.schema.json`, a row in [`docs/profile-reference.md`](docs/profile-reference.md), and a value in both `profile.json` and `examples/mira/profile.json`. A field without all five is unfinished.
+- **Adding a field to `profile.json`:** it needs a rule in `validate.py`, an entry in `profile.schema.json`, a row in [`docs/profile-reference.md`](docs/profile-reference.md), and a value in both `profile.json` and `examples/sheldon/profile.json`. A field without all five is unfinished.
 - **Messages and documentation** are for readers who are not programmers: plain words, sentence case, active voice, no jargon without an explanation, and an action in every error.
 
 ## Reporting a problem

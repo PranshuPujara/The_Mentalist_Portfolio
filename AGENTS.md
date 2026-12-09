@@ -27,7 +27,7 @@ The reason is practical: a fork whose changes are all in `profile.json` can pull
 
 1. [`docs/profile-reference.md`](docs/profile-reference.md): every field, its limits, and what the validator checks.
 2. [`docs/make-it-yours.md`](docs/make-it-yours.md): the human guide, including how the film is written.
-3. [`examples/mira/profile.json`](examples/mira/profile.json): a complete, made-up profile. Use it to see the shape and the tone. **Never copy its text** or the original author's text into the person's profile.
+3. [`examples/sheldon/profile.json`](examples/sheldon/profile.json): a complete, made-up profile. Use it to see the shape and the tone. **Never copy its text** or the original author's text into the person's profile.
 
 ### The shape of the page (the numbers are fixed)
 
@@ -67,13 +67,13 @@ If the person has fewer than three projects, work with them to pick three honest
 
 ## Changing the project
 
-- Everything personal lives in `profile.json`; code must stay free of it. If you add a field, it needs: validation in `validate.py`, an entry in `profile.schema.json`, a row in `docs/profile-reference.md`, and a value in **both** `profile.json` and `examples/mira/profile.json`.
+- Everything personal lives in `profile.json`; code must stay free of it. If you add a field, it needs: validation in `validate.py`, an entry in `profile.schema.json`, a row in `docs/profile-reference.md`, and a value in **both** `profile.json` and `examples/sheldon/profile.json`.
 - The build is Python standard library only, and must stay deterministic: two builds of the same profile produce byte-identical files (`cmp a/index.html b/index.html`).
 - Before you finish, run both:
 
   ```sh
   python3 build.py --check
-  python3 build.py --profile examples/mira/profile.json --out /tmp/example
+  python3 build.py --profile examples/sheldon/profile.json --out /tmp/example
   ```
 
   and check that the example's page contains none of the original author's text. [CONTRIBUTING.md](CONTRIBUTING.md) lists the full checklist.

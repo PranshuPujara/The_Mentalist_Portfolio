@@ -120,7 +120,7 @@ Three is built into the design, and changing it touches several places, so it is
 
 There is no test framework; the checks are the ones a reader would make.
 
-1. **It builds, twice.** Both `python3 build.py` and `python3 build.py --profile examples/mira/profile.json --out /tmp/example` finish without errors. The second proves nothing is hard-wired to the original author. Pull requests run both automatically.
+1. **It builds, twice.** Both `python3 build.py` and `python3 build.py --profile examples/sheldon/profile.json --out /tmp/example` finish without errors. The second proves nothing is hard-wired to the original author. Pull requests run both automatically.
 2. **Nothing leaks.** The example's page must contain none of the original author's text:
    ```sh
    grep -i -e pranshu -e pujara -e nirma /tmp/example/index.html   # should print nothing

@@ -24,10 +24,10 @@ class TestProfileValidation(unittest.TestCase):
         self.assertEqual(errors, [], f"profile.json failed strict validation: {errors}")
 
     def test_example_profile_passes_non_strict(self):
-        ex_dir = os.path.join(ROOT, "examples", "mira")
+        ex_dir = os.path.join(ROOT, "examples", "sheldon")
         p = content.load(os.path.join(ex_dir, "profile.json"))
         errors, _ = validate.validate(p, ex_dir, strict=False)
-        self.assertEqual(errors, [], f"mira profile failed validation: {errors}")
+        self.assertEqual(errors, [], f"sheldon profile failed validation: {errors}")
 
     def test_strict_rejects_placeholder(self):
         p = content.load(os.path.join(ROOT, "profile.json"))
@@ -81,7 +81,7 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
         self.assertIn("leetcode", stats)
 
     def test_example_contains_no_author_text(self):
-        ex_profile = os.path.join(ROOT, "examples", "mira", "profile.json")
+        ex_profile = os.path.join(ROOT, "examples", "sheldon", "profile.json")
         with tempfile.TemporaryDirectory() as out:
             res = subprocess.run(
                 [sys.executable, os.path.join(ROOT, "build.py"), "--profile", ex_profile, "--out", out],

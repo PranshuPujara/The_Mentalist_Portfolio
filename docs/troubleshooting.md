@@ -148,4 +148,4 @@ Open an issue. The things that make it quick to solve:
 1. The exact error text, copied, not paraphrased.
 2. What you changed last.
 3. For a visual problem: browser and version, operating system, window size, and a screenshot. `python3 scripts/screenshots.py` makes a set.
-4. Whether `python3 build.py --profile examples/mira/profile.json` works on your machine. If it does, the problem is in your profile; if it does not, the problem is in your setup.
+4. Whether `python3 build.py --profile examples/sheldon/profile.json` works on your machine. If it does, the problem is in your profile; if it does not, the problem is in your setup.

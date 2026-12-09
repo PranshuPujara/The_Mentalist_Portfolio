@@ -25,6 +25,10 @@ It runs on every push to `main`, every six hours, and whenever you press **Run w
 
 ---
 
+## Link previews
+
+When someone pastes your address into WhatsApp, LinkedIn, Slack or X, the preview needs an absolute address and a picture. Set `site.url` in `profile.json` to the address from the step above (with a custom domain, use that), run `python3 scripts/og.py` once to draw `images/og.jpg` from your name and title, and build again. The build then adds the canonical link and the preview tags, and publishes the picture next to `index.html`. After the first deploy, paste the address into a preview checker (LinkedIn's Post Inspector refreshes its cache) to see it.
+
 ## A custom domain
 
 Say you own `example.com` and want the portfolio at `www.example.com` or at `example.com` itself.

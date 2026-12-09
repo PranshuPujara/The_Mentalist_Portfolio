@@ -29,7 +29,7 @@ Then do this, in order:
 
 1. Interview me. Ask in small batches, not one long list: who I am and what I do now, my three best projects, my numbers (ratings, contests, open-source work, awards), my links, and what I want a visitor to remember. I can paste a resume, a LinkedIn "About" or links instead of typing. If I don't know something, leave it out. Never invent a fact, number, date, employer or link.
 
-2. Write my answers into profile.json, replacing every piece of the original author's text, including the film's dialogue. Edit only profile.json and add my screenshots to images/. Do not touch the code, the workflows or the docs. Keep to the exact counts and length limits the validator enforces. Use examples/mira/profile.json only as a guide to structure and tone, and never copy its text.
+2. Write my answers into profile.json, replacing every piece of the original author's text, including the film's dialogue. Edit only profile.json and add my screenshots to images/. Do not touch the code, the workflows or the docs. Keep to the exact counts and length limits the validator enforces. Use examples/sheldon/profile.json only as a guide to structure and tone, and never copy its text.
 
 3. Run `python3 build.py --check` and fix everything it reports. Tell me in plain words about anything you couldn't fix.
 
@@ -100,7 +100,7 @@ Your site appears at `https://<your-username>.github.io/<your-repo>/` a minute l
 
 ![A fork of this project with a different person's details](docs/img/fork-example-case.jpg)
 
-*A finished fork. [`examples/mira/profile.json`](examples/mira/profile.json) is a made-up person; build it with `python3 build.py --profile examples/mira/profile.json` to see every field in use.*
+*A finished fork. [`examples/sheldon/profile.json`](examples/sheldon/profile.json) is a made-up person; build it with `python3 build.py --profile examples/sheldon/profile.json` to see every field in use.*
 
 ### Why it is safe to hand this to an AI
 
@@ -133,7 +133,7 @@ python3 build.py                  # reads profile.json, writes dist/index.html
 python3 -m http.server -d dist    # then open http://localhost:8000
 python3 build.py --check          # only validate profile.json
 python3 build.py --strict         # also refuse placeholders and sample text (what deploy runs)
-python3 build.py --profile examples/mira/profile.json --out /tmp/example
+python3 build.py --profile examples/sheldon/profile.json --out /tmp/example
 ```
 
 ### The guides
@@ -161,7 +161,7 @@ tour_scene.py tour_art.py   draw the film's room, figures and whiteboard
 metrics.py             text widths for the typefaces, so the build can fit text without a font library
 src/                   page markup, styles, scripts and the fonts
 scripts/               live-figure refresh and a screenshot helper
-examples/mira/         a complete example fork with a made-up person
+examples/sheldon/         a complete example fork with a made-up person
 docs/                  the guides
 AGENTS.md CLAUDE.md    rules for AI coding assistants
 .github/workflows/     build and deploy, and the pull-request check

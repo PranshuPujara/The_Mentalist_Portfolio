@@ -824,7 +824,7 @@ def rain_planes():
 PLACE = [
     (cl_cabs, -350, -250, ""), (cl_plant, 345, -330, ""),
     (cl_analyst, -470, -540, "who-analyst"), (cl_phone, 470, -820, "who-phone"),
-    (cl_cooler, -780, -980, ""), (cl_table, -520, -1540, "who-table"),
+    (cl_cooler, 780, -980, ""), (cl_table, -520, -1540, "who-table"),
     (cl_coat, 335, -1130, ""), (cl_tech, 490, -1560, "who-tech"),
     (cl_reader, -480, -2000, "who-reader"), (cl_rolling, 470, -2330, "who-rolling"),
     (cl_map, -500, -2700, "who-map"), (cl_lean, 345, -3060, "who-lean"),
@@ -869,7 +869,7 @@ def tour_html():
     KEEP = {cl_analyst: 820, cl_cooler: 820}
     for fn, x, z, cls in PLACE:
         s_, w, h = fn()
-        world.append(_bb(s_, w, h, x, z, cls=cls, zf=KEEP.get(fn)))
+        world.append(_bb(s_, w, h, x, z, cls=cls, zf=KEEP.get(fn), ident="seat" if fn is cl_analyst else ""))
     # the one at the board
     s_, w, h = cl_lead()
     world.append(_bb(s_, w, h, 690, -3440, cls="who-lead", ident="lead", zf=420))

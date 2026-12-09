@@ -33,7 +33,7 @@
 
   "subject": {
     "lede": "Backend engineer, formerly a logistics analyst. The rest is in the file.",
-    "filedBy": "Subject file, as filed by the subject herself.",
+    "filedBy": "Subject file, as filed by the subject himself.",
     "fields": [
       { "label": "Subject", "value": "Sheldon Cooper" },
       { "label": "Occupation", "value": "Backend engineer, routing and scheduling" },
@@ -44,7 +44,7 @@
       { "label": "Susceptible to", "value": "A clean dependency graph." }
     ],
     "words": "I like ==finding the one assumption everyone shares==. In practice that means reading query plans, tracing requests across services, and building tools that make a slow system explain itself. Away from the screen I run, badly but often.",
-    "wordsCredit": "In her own words."
+    "wordsCredit": "In his own words."
   },
 
   "cases": [
@@ -142,19 +142,19 @@
   ],
 
   "tour": {
-    "question": "who is she?",
+    "question": "who is he?",
     "city": "OSLO",
     "summary": "Sheldon Cooper, a backend engineer, 600 problems solved, 40 contests, LeetCode 2010, Codeforces 1650, CodeChef 1830, and a regional contest rank of 14 out of 220.",
     "dialogue": [
       ["— What do we got?", "— A file left open on the table. Nobody around."],
       ["— So whose is it?", "— Sheldon Cooper. Backend engineer."],
-      ["— Where does she work?", "— Routing and scheduling. Oslo."],
-      ["— Is she asleep?", "— She is thinking. It looks the same."],
-      ["— What does she do all day?", "— Six hundred problems. Forty contests."],
+      ["— Where does he work?", "— Routing and scheduling. Oslo."],
+      ["— Is he asleep?", "— He is thinking. It looks the same."],
+      ["— What does he do all day?", "— Six hundred problems. Forty contests."],
       ["— Ratings?", "— LeetCode 2010. Codeforces 1650. Expert."],
       ["— Anything out in the open?", "— Two libraries. Twelve teams using them."],
       ["— Ranked?", "— Regional contest. Number 14 of 220."],
-      ["— So what did she build?", "— Three cases. It is all on the board."]
+      ["— So what did he build?", "— Three cases. It is all on the board."]
     ],
     "slips": [
       { "label": "LEETCODE / CODEFORCES", "value": "2010 / 1650" },

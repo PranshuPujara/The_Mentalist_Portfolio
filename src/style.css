@@ -988,6 +988,8 @@ h1 .redact {
 .pc-back {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   transform: rotateY(180deg)
 }
 
@@ -1043,8 +1045,12 @@ h1 .redact {
 }
 
 .printcard .pc-back img {
-  aspect-ratio: 120 / 150;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center top;
 }
 
 .printcard figcaption {

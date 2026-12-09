@@ -69,12 +69,13 @@ If the person has fewer than three projects, work with them to pick three honest
 
 - Everything personal lives in `profile.json`; code must stay free of it. If you add a field, it needs: validation in `validate.py`, an entry in `profile.schema.json`, a row in `docs/profile-reference.md`, and a value in **both** `profile.json` and `examples/sheldon/profile.json`.
 - The build is Python standard library only, and must stay deterministic: two builds of the same profile produce byte-identical files (`cmp a/index.html b/index.html`).
-- Before you finish, run both:
+- Before you finish, run:
 
   ```sh
   python3 build.py --check
-  python3 build.py --profile examples/sheldon/profile.json --out /tmp/example
+  python3 -m unittest discover -s tests -v
   ```
 
-  and check that the example's page contains none of the original author's text. [CONTRIBUTING.md](CONTRIBUTING.md) lists the full checklist.
+  The second builds the page and the example fork, checks that the example contains none of the original author's text, and runs the structural checks (duplicate ids, scripts that parse, nothing fetched from another site, page weight, link-preview tags, a byte-identical second build). Every test must pass. [CONTRIBUTING.md](CONTRIBUTING.md) lists the full checklist.
+- Ids are unique across the whole page: the film's markup, the case file and the generated SVGs share one document, and `$('#id')` finds the first match. (A second `#walk` once made the memory palace's button do nothing.) `tests/test_site.py` fails on a repeat.
 - The film is a 3D scene drawn with CSS and is easy to break in ways that only show on some graphics hardware. Read the rendering rules in [`docs/architecture.md`](docs/architecture.md) before touching anything under `src/tour*`, `tour_scene.py` or `tour_art.py`. In particular: no blend modes or backdrop filters in the scene, whole-pixel layer sizes, and the camera must stay close behind the scroll position.

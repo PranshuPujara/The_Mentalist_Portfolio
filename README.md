@@ -160,11 +160,12 @@ content.py gen.py      read the profile and draw the page's sections as HTML and
 tour_scene.py tour_art.py   draw the film's room, figures and whiteboard
 metrics.py             text widths for the typefaces, so the build can fit text without a font library
 src/                   page markup, styles, scripts and the fonts
-scripts/               live-figure refresh and a screenshot helper
-examples/sheldon/         a complete example fork with a made-up person
+scripts/               live-figure refresh, a screenshot helper, and the link-preview picture
+tests/                 the test suite (python3 -m unittest discover -s tests -v)
+examples/sheldon/      a complete example fork with a made-up person
 docs/                  the guides
 AGENTS.md CLAUDE.md    rules for AI coding assistants
-.github/workflows/     build and deploy, and the pull-request check
+.github/workflows/     CI (tests, strict build) and deploy
 ```
 
 ### Notes

@@ -399,7 +399,7 @@
   }));
 
   /* ------------------------------------------------------------ palace walk */
-  const plan = $('#plan'), rooms = $$('#palace-rooms .room'), pace = $('#pace'), walkBtn = $('#walk'), walkSay = $('#walkSay');
+  const plan = $('#plan'), rooms = $$('#palace-rooms .room'), pace = $('#pace'), walkBtn = $('#palace-walk'), walkSay = $('#walkSay');
   const rel = el => { const a = plan.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2]; };
   let walking = false;
   async function walk() {

@@ -78,7 +78,7 @@ def config(P):
 def seed(P):
     """Figures as last verified by hand, taken from the ledger. updated=null means "not fetched from the platform"."""
     cf = {"rating": None, "maxRating": None, "rank": None, "maxRank": None, "contests": None, "last": None, "updated": None}
-    lc = {"rating": None, "topPercentage": None, "contests": None, "globalRanking": None, "totalParticipants": None, "solved": None, "updated": None}
+    lc = {"rating": None, "maxRating": None, "topPercentage": None, "contests": None, "globalRanking": None, "totalParticipants": None, "solved": None, "updated": None}
     for r in P["ledger"]:
         if r["kind"] == "codeforces":
             cf["rating"], cf["rank"] = r["rating"], gen.cf_rank(r["rating"])
@@ -244,7 +244,7 @@ def build(P, out_dir):
     initials = person["initials"].replace("&", "").replace("<", "").replace(">", "")
     title, desc = esc(P["site"]["title"]), esc(P["site"]["description"])
     # link previews need an absolute address and a picture the crawler can fetch, so they switch on with site.url
-    url = P["site"].get("url", "").strip()
+    url = P["site"].get("url", "").strip() or os.environ.get("SITE_URL", "").strip()   # the deploy workflow passes the Pages address in SITE_URL
     og_file = os.path.join(content.base_dir(), "images", "og.jpg")
     has_og = bool(url) and os.path.isfile(og_file)
     if url:

@@ -543,7 +543,8 @@ def doorwall():
 def door_leaf(back=False):
     """The door itself: a panelled slab with a reeded, frosted window lit from the room. Back=True is the room-side face."""
     w, h = LEAF_W, LEAF_H
-    s = ('<defs><filter id="tbl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>'
+    # the filter and gradient are used by the front face only; drawing them on the back too would give the page two elements with the same id
+    s = ('' if back else '<defs><filter id="tbl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>'
          '<linearGradient id="tdl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a8"/><stop offset=".6" stop-color="#f2b060"/><stop offset="1" stop-color="#c9772c"/></linearGradient></defs>')
     s += f'<rect width="{w}" height="{h}" fill="url(#tdw-wood)" stroke="#0d0806" stroke-width="3"/>'
     s += f'<rect x="3" y="3" width="{w-6}" height="{h-6}" fill="none" stroke="#e8c48a" stroke-opacity=".22" stroke-width="2"/>'

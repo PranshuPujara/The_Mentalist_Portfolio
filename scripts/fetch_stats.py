@@ -24,8 +24,9 @@ EMPTY = {
     "leetcode": {"rating": None, "maxRating": None, "topPercentage": None, "contests": None, "globalRanking": None, "totalParticipants": None, "solved": None, "updated": None},
 }
 Q_CONTEST = ("query userContestRankingInfo($username: String!) { userContestRanking(username: $username) "
-             "{ attendedContestsCount rating globalRanking totalParticipants topPercentage } "
-             "userContestRankingHistory(username: $username) { attended rating } }")
+             "{ attendedContestsCount rating globalRanking totalParticipants topPercentage } }")
+Q_HISTORY = ("query userContestHistory($username: String!) { userContestRankingHistory(username: $username) "
+             "{ attended rating } }")
 Q_SOLVED = ("query userSolved($username: String!) { matchedUser(username: $username) "
             "{ submitStatsGlobal { acSubmissionNum { difficulty count } } } }")
 
@@ -77,9 +78,9 @@ def codeforces(handle):
     if u.get("rating") is None:
         raise RuntimeError("that Codeforces handle has no rating yet")
     last = rows[-1] if rows else None
-    peak = max([r for r in (u["rating"], u.get("maxRating")) if r is not None])
+    peak = max(u["rating"], u.get("maxRating") or 0)  # the page shows the peak, so the peak must never be below the current rating
     return {
-        "rating": peak, "maxRating": u.get("maxRating"), "rank": u.get("rank"), "maxRank": u.get("maxRank"),
+        "rating": u["rating"], "maxRating": peak, "rank": u.get("rank"), "maxRank": u.get("maxRank"),
         "contests": len(rows),
         "last": {"name": last["contestName"], "change": last["newRating"] - last["oldRating"],
                  "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(last["ratingUpdateTimeSeconds"]))} if last else None,
@@ -96,12 +97,18 @@ def leetcode(handle):
             raise RuntimeError("LeetCode: " + str(out["errors"][0].get("message")))
         return out["data"]
 
-    contest_data = gql(Q_CONTEST)
-    ranking = contest_data.get("userContestRanking")
+    ranking = gql(Q_CONTEST).get("userContestRanking")
     if not ranking or ranking.get("rating") is None:
         raise RuntimeError("that LeetCode handle has no contest rating yet")
-    hist = contest_data.get("userContestRankingHistory") or []
-    peak = max([round(r["rating"]) for r in hist if r.get("attended") and r.get("rating") is not None] + [round(ranking["rating"])])
+    current = round(ranking["rating"])
+    peak = current
+    try:                                              # the page shows the peak rating, which LeetCode only exposes through the contest history
+        history = gql(Q_HISTORY).get("userContestRankingHistory") or []
+        rated = [row["rating"] for row in history if row.get("attended") and row.get("rating") is not None]
+        peak = max([current] + [round(r) for r in rated])
+    except (RuntimeError, KeyError, TypeError) as e:
+        log(f"  leetcode: contest history skipped, peak kept at the best known figure ({e})")
+        peak = None
     solved = None
     try:
         user = gql(Q_SOLVED).get("matchedUser") or {}
@@ -111,7 +118,7 @@ def leetcode(handle):
     except RuntimeError as e:                         # the solved count is a nice-to-have; the rating is what matters
         log(f"  leetcode: solved count skipped ({e})")
     return {
-        "rating": peak, "maxRating": peak, "topPercentage": ranking.get("topPercentage"), "contests": ranking.get("attendedContestsCount"),
+        "rating": current, "maxRating": peak, "topPercentage": ranking.get("topPercentage"), "contests": ranking.get("attendedContestsCount"),
         "globalRanking": ranking.get("globalRanking"), "totalParticipants": ranking.get("totalParticipants"), "solved": solved,
         "updated": now(),
     }
@@ -142,9 +149,15 @@ def main():
             log(f"{key}: no handle set, skipped")
             continue
         try:
-            stats[key].update(fn(handles[key]))
+            before = stats[key].get("maxRating")
+            fresh = fn(handles[key])
+            if fresh.get("maxRating") is None:        # history unavailable this run: keep the old peak (but never below the new rating)
+                fresh["maxRating"] = before
+            stats[key].update(fresh)
+            peak = [v for v in (stats[key].get("maxRating"), before, stats[key]["rating"]) if isinstance(v, (int, float))]
+            stats[key]["maxRating"] = max(peak)       # a peak can only go up
             done += 1
-            log(f"{key}: ok, rating {stats[key]['rating']}")
+            log(f"{key}: ok, shown rating {stats[key]['maxRating']} (peak), current {stats[key]['rating']}")
         except Exception as e:                       # keep the previous figures for this source
             log(f"{key}: failed, keeping previous figures ({e})")
     tmp = OUT + ".tmp"

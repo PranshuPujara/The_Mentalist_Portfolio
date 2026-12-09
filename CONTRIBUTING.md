@@ -21,12 +21,11 @@ Thank you for looking. This repository is two things at once: the author's own p
 
 Run the checks in [Architecture: Testing a change](docs/architecture.md#testing-a-change). In short:
 
-1. `python3 build.py` and `python3 build.py --profile examples/sheldon/profile.json --out /tmp/example` both finish without errors.
-2. The example's page contains none of the original author's text.
-3. You looked at the result: `python3 scripts/screenshots.py`, plus a phone size, plus a fast scroll in and out of the film.
-4. If you meant no change to the output (a refactor), the page is byte-identical before and after.
+1. `python3 -m unittest discover -s tests -v` passes. It builds the page and the example fork, checks that the example has none of the original author's text, and runs the structural checks (see [Testing a change](docs/architecture.md#testing-a-change)).
+2. You looked at the result: `python3 scripts/screenshots.py`, plus a phone size, plus a fast scroll in and out of the film.
+3. If you meant no change to the output (a refactor), the page is byte-identical before and after.
 
-The pull-request checks run the first two for you.
+The pull-request checks run the first one for you.
 
 ## Conventions
 

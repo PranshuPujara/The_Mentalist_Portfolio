@@ -12,6 +12,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -242,6 +243,21 @@ def build(P, out_dir):
     mainjs = re.sub(r"\{\{\s*LIKES\s*\}\}", lambda _: likes, mainjs)
     initials = person["initials"].replace("&", "").replace("<", "").replace(">", "")
     title, desc = esc(P["site"]["title"]), esc(P["site"]["description"])
+    # link previews need an absolute address and a picture the crawler can fetch, so they switch on with site.url
+    url = P["site"].get("url", "").strip()
+    og_file = os.path.join(content.base_dir(), "images", "og.jpg")
+    has_og = bool(url) and os.path.isfile(og_file)
+    if url:
+        base = esc(url if url.endswith("/") else url + "/")
+        share = f'<link rel="canonical" href="{base}">\n<meta property="og:url" content="{base}">\n'
+    else:
+        share = ""
+    if has_og:
+        share += (f'<meta property="og:image" content="{base}og.jpg">\n<meta property="og:image:width" content="1200">\n'
+                  f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{title}">\n'
+                  f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="{base}og.jpg">\n')
+    else:
+        share += '<meta name="twitter:card" content="summary">\n'
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -252,10 +268,13 @@ def build(P, out_dir):
 <meta name="theme-color" content="#0F0A08">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="{title}">
+<meta property="og:locale" content="en">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0A08'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23C9A85A' stroke-width='1.6'/%3E%3Ctext x='16' y='20.8' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='12.5' fill='%23C9A85A'%3E{initials}%3C/text%3E%3C/svg%3E">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+{share}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0A08'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23C9A85A' stroke-width='1.6'/%3E%3Ctext x='16' y='20.8' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='12.5' fill='%23C9A85A'%3E{initials}%3C/text%3E%3C/svg%3E">
 <script>try{{document.documentElement.classList.add('js');var t=localStorage.getItem('pj-theme')||'light';document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
 try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-tour','tour-on')}}catch(e){{}}</script>
 <style>
@@ -281,6 +300,8 @@ try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"wrote {out}  {os.path.getsize(out)/1024:.0f} KB")
+    if has_og:
+        shutil.copyfile(og_file, os.path.join(out_dir, "og.jpg"))
     # the starting stats file: identical to the embedded seed, so a fresh deploy shows the same figures either way
     with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(seed(P), f, indent=1)

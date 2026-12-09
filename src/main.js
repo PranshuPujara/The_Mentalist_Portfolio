@@ -433,81 +433,274 @@
   walkBtn.addEventListener('click', walk);
   onSee($('#plan'), () => setTimeout(walk, 500), .75);
 
-  /* ------------------------------------------------------------ Case 000: a cold read from what this page can see */
+  /* ------------------------------------------------------------ Case 000: a cold read from what this page can see
+     Everything here is read from this window and stays in it. The only thing kept is a small note in localStorage (visit count,
+     last visit, the score of my own bets), which the visitor can clear from the sheet. */
+  const TITLES = {{TITLES}};
+  const LIKES = {{LIKES}};
+
+  // what the visitor has done on this page so far
   const dwell = {}; const entered = {};
   $$('.case').forEach(c => {
     const n = c.id.replace('case-00', '');
+    // "in view" means more than half of the case, or more than half of the window when the case is taller than the window
     new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) entered[n] = performance.now();
+      const on = e.isIntersecting && (e.intersectionRatio >= .55 || e.intersectionRect.height >= innerHeight * .5);
+      if (on) { if (!entered[n]) entered[n] = performance.now(); }
       else if (entered[n]) { dwell[n] = (dwell[n] || 0) + performance.now() - entered[n]; entered[n] = 0; }
-    }), { threshold: .55 }).observe(c);
+    }), { threshold: [0, .2, .4, .55, .8, 1] }).observe(c);
   });
   let maxDepth = 0;
   function trackDepth() { maxDepth = Math.max(maxDepth, (scrollY + innerHeight) / document.documentElement.scrollHeight); }
-  const TITLES = {{TITLES}};
-  const LIKES = {{LIKES}};
-function coldRead() {
-  const now = new Date(), h = now.getHours();
-  const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const onPage = Math.round(performance.now() / 1000);
-  const dur = onPage < 90 ? `${onPage} seconds` : `${Math.round(onPage / 60)} minutes`;
-  const coarse = matchMedia('(pointer: coarse)').matches;
-  let lang = navigator.language || 'en';
-  try { lang = new Intl.DisplayNames([lang], { type: 'language' }).of(lang) || lang; } catch { /* unknown language code: keep it as is */ }
-  const longest = Object.entries(dwell).sort((a, b) => b[1] - a[1])[0];
-  const depth = Math.round(clamp(maxDepth) * 100);
-  const obs = [
-    `It is ${time} where you are.`,
-    `The page is in the ${isDark() ? 'night' : 'day'} file.`,
-    coarse ? `You are on a touchscreen, ${innerWidth}px wide.` : `You are using a pointer, in a window ${innerWidth}px wide.`,
-    `You have been here for ${dur} and read ${depth}% of the file.`,
-    longest && longest[1] > 2500 ? `You stayed longest on Case 00${longest[0]}, ${TITLES[longest[0]]}.` : 'You have not stopped for long on any case yet.',
-    `Your browser speaks ${lang}.`
-  ];
-  const ded = [];
-  if (h < 5) ded.push('The small hours. People who read portfolios now usually have a project of their own that they are avoiding. I will not ask which.');
-  else if (h < 12) ded.push('Morning. Either you are hiring, or you are putting off the first task of the day. Both are respectable.');
-  else if (h < 17) ded.push('Daytime, between other things. A tab you meant to close, and have not. Keep it.');
-  else if (h < 21) ded.push('Evening. The work is done and you are still looking at other people’s work. A good sign.');
-  else ded.push('Late. You are either very curious or very close to a deadline.');
-  if (longest && longest[1] > 2500) ded.push(LIKES[longest[0]]);
-  ded.push(depth < 45 ? 'You have not reached the evidence yet. That is where the numbers are.' : depth > 88 ? 'You read nearly to the end. That is rarer than it should be.' : 'You read with some patience. It shows.');
-  return { obs, ded };
-}
 
-/* ------------------------------------------------------------ Case 000, inline: the redaction bars lift to show what this page noticed about you */
-const cs = $('#coldSheet'), csGo = $('#coldGo'), csObs = $('#coldObs'), csDed = $('#coldDed');
-function runCold() {
-  const { obs, ded } = coldRead();
-  const items = $$('li', csObs);
-  items.forEach((li, i) => { li.classList.remove('on'); li.style.setProperty('--w', '100%'); $('.t', li).textContent = obs[i] || ''; });
-  csDed.hidden = true;
-  csDed.replaceChildren(...ded.map(t => { const p = document.createElement('p'); p.className = 'wr'; p.textContent = t; return p; }));
-  csGo.textContent = 'Reading'; csGo.disabled = true;
-  const gap = reduce() ? 0 : 640;
-  items.forEach((li, i) => setTimeout(() => li.classList.add('on'), 200 + i * gap));
-  setTimeout(() => {
+  const sig = { hid: 0, away: 0, awayMs: 0, back: 0, up: 0, counted: false, lastY: scrollY, lastT: 0, dist: 0, act: 0, keys: 0, taps: 0, clicks: 0, hover: {} };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sig.hid = performance.now();
+    else if (sig.hid) { sig.away++; sig.awayMs += performance.now() - sig.hid; sig.hid = 0; }
+  });
+  addEventListener('scroll', () => {
+    const y = scrollY, t = performance.now(), dy = y - sig.lastY; sig.lastY = y;
+    if (t - sig.lastT < 250) { sig.act += t - sig.lastT; sig.dist += Math.abs(dy); }
+    sig.lastT = t;
+    if (dy < 0) { sig.up -= dy; if (sig.up > 380 && !sig.counted) { sig.back++; sig.counted = true; } }
+    else if (dy > 60) { sig.up = 0; sig.counted = false; }
+  }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) sig.keys++; }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') sig.taps++; else sig.clicks++; }, { passive: true });
+  $$('.ctag').forEach(a => {
+    const n = a.getAttribute('href').replace('#case-00', ''); let t0 = 0;
+    const on = () => { t0 = performance.now(); };
+    const off = () => { if (t0) { sig.hover[n] = (sig.hover[n] || 0) + performance.now() - t0; t0 = 0; } };
+    ['pointerenter', 'focus'].forEach(ev => a.addEventListener(ev, on));
+    ['pointerleave', 'blur'].forEach(ev => a.addEventListener(ev, off));
+  });
+
+  // what is kept between visits: this browser only
+  const MEM = 'pj-cold';
+  let mem;
+  {
+    let old = null, again = false;
+    try { old = JSON.parse(localStorage.getItem(MEM) || 'null'); again = !!sessionStorage.getItem(MEM); sessionStorage.setItem(MEM, '1'); } catch { /* storage may be blocked */ }
+    const t = Date.now();
+    mem = old && typeof old === 'object' ? old : { visits: 0, first: t, hit: 0, miss: 0 };
+    if (!again) { mem.before = mem.last || 0; mem.visits = (mem.visits || 0) + 1; mem.last = t; }
+    else if (mem.before === undefined) mem.before = 0;
+  }
+  const saveMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch { /* storage may be blocked */ } };
+  saveMem();
+
+  // how fast the screen redraws: the fastest frames in the first moments, snapped to a real refresh rate
+  let hz = 0;
+  {
+    const ts = []; const RATES = [48, 60, 72, 75, 90, 100, 120, 144, 165, 240];
+    const frame = t => {
+      ts.push(t);
+      if (ts.length < 150) { requestAnimationFrame(frame); return; }
+      const d = ts.slice(1).map((v, i) => v - ts[i]).filter(v => v > 3 && v < 60).sort((a, b) => a - b);
+      if (d.length < 40) return;
+      const fast = 1000 / d[Math.floor(d.length * .1)], near = RATES.reduce((a, b) => Math.abs(b - fast) < Math.abs(a - fast) ? b : a);
+      if (Math.abs(near - fast) / near < .12) hz = near;
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // what the device volunteers (some of it arrives asynchronously, some only in Chromium)
+  const dev = { bat: null, uach: null, gpu: undefined };
+  try { navigator.getBattery && navigator.getBattery().then(b => { dev.bat = b; }, () => {}); } catch { /* not offered */ }
+  try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['platformVersion', 'model', 'architecture']).then(v => { dev.uach = v; }, () => {}); } catch { /* not offered */ }
+  function gpuName() {
+    if (dev.gpu !== undefined) return dev.gpu;
+    dev.gpu = '';
+    try {
+      const gl = document.createElement('canvas').getContext('webgl'); const x = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      if (x) {
+        let r = String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL) || '');
+        const m = r.match(/^ANGLE \((.*)\)$/); if (m) { const p = m[1].split(', '); r = p.length > 1 ? p[1] : p[0]; }
+        r = r.replace(/ANGLE Metal Renderer:\s*/i, '').replace(/Direct3D\d*.*$/i, '').replace(/\(0x[0-9a-f]+\)/ig, '').replace(/Unspecified Version/i, '').replace(/\/PCIe\/SSE2/g, '').replace(/\s+/g, ' ').trim();
+        if (r && !/swiftshader|llvmpipe|software|basic render/i.test(r)) dev.gpu = r.slice(0, 42);
+      }
+    } catch { /* blocked: that is a fair answer too */ }
+    return dev.gpu;
+  }
+
+  const ALIAS = { Calcutta: 'Kolkata', Saigon: 'Ho Chi Minh City', Katmandu: 'Kathmandu', Rangoon: 'Yangon', Kiev: 'Kyiv' };
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const spanOf = ms => { const s = Math.round(ms / 1000); return s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'); };
+  const longAgo = ms => { const d = ms / 864e5; return d < 1 ? 'earlier today' : d < 2 ? 'yesterday' : d < 14 ? `${Math.round(d)} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
+  function source() {
+    let host = ''; try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch { host = ''; }
+    if (!host || host === location.hostname) return { kind: 'none', name: '' };
+    const T = [[/mail\.google|gmail/, 'mail', 'Gmail'], [/linkedin|lnkd\.in/, 'work', 'LinkedIn'], [/github/, 'code', 'GitHub'], [/google\.|bing\.|duckduckgo|ecosia|yahoo\./, 'search', 'a search engine'],
+      [/^t\.co$|twitter|x\.com/, 'social', 'X'], [/whatsapp|wa\.me|telegram|discord|slack/, 'chat', 'a chat app'], [/reddit|news\.ycombinator|dev\.to|medium\./, 'forum', host]];
+    const hit = T.find(([re]) => re.test(host));
+    return hit ? { kind: hit[1], name: hit[2] } : { kind: 'other', name: host };
+  }
+  function device() {
+    const ua = navigator.userAgent, uad = navigator.userAgentData, both = ((uad && uad.platform) || '') + ' ' + ua, u = dev.uach || {};
+    const touchy = matchMedia('(pointer: coarse)').matches;
+    let os = '';
+    if (/iPhone/.test(ua)) os = 'an iPhone';
+    else if (/iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) os = 'an iPad';
+    else if (/Android/.test(both)) os = /Mobile/.test(ua) || touchy ? (u.model && u.model.length > 2 ? `an Android phone (${u.model})` : 'an Android phone') : 'an Android tablet';
+    else if (/CrOS/.test(ua)) os = 'a Chromebook';
+    else if (/Mac/.test(both)) os = u.architecture === 'arm' ? 'a Mac with Apple silicon' : 'a Mac';
+    else if (/Windows/.test(both)) os = u.platformVersion && parseInt(u.platformVersion, 10) >= 13 ? 'a Windows 11 machine' : 'a Windows machine';
+    else if (/Linux|X11/.test(both)) os = 'a Linux machine';
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    const g = gpuName(), c = navigator.hardwareConcurrency;
+    return { os, br, g, c, phone: /iPhone|Android.*Mobile/.test(ua) || (touchy && innerWidth < 700) };
+  }
+
+  function coldRead() {
+    const now = new Date(), h = now.getHours(), day = now.getDay(), weekend = day === 0 || day === 6;
+    const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const weekday = now.toLocaleDateString([], { weekday: 'long' });
+    const onPage = performance.now(), dur = spanOf(onPage);
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const depth = Math.round(clamp(maxDepth) * 100);
+    const longest = Object.entries(dwell).sort((a, b) => b[1] - a[1])[0];
+    const stayed = longest && longest[1] > 2500;
+    const src = source(), D = device();
+    const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const roam = Object.entries(sig.hover).sort((a, b) => b[1] - a[1])[0];
+    const lingered = roam && roam[1] > 1400 ? roam : null;
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ');
+    const off = -now.getTimezoneOffset(), offTxt = `UTC${off < 0 ? '-' : '+'}${Math.floor(Math.abs(off) / 60)}${Math.abs(off) % 60 ? ':' + String(Math.abs(off) % 60).padStart(2, '0') : ''}`;
+    const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).slice(0, 3);
+    let names = langs; try { const dn = new Intl.DisplayNames(['en'], { type: 'language', languageDisplay: 'standard' }); names = langs.map(l => dn.of(l) || l); } catch { /* unknown language code: keep it as is */ }
+    const dpr = Math.round(devicePixelRatio * 100) / 100;
+    const share = Math.round(clamp((innerWidth * innerHeight) / (screen.availWidth * screen.availHeight || 1)) * 100);
+    const speed = sig.act > 2000 ? sig.dist / (sig.act / 1000) : 0;
+    const bat = dev.bat && Number.isFinite(dev.bat.level) ? dev.bat : null;
+    const batPct = bat ? Math.round(bat.level * 100) : 0;
+    const wide = matchMedia('(color-gamut: p3)').matches, hdr = matchMedia('(dynamic-range: high)').matches;
+    const con = navigator.connection && navigator.connection.effectiveType ? navigator.connection : null;
+
+    // observed: facts, each with the call that gave it away. w is how surprising it is; the seven highest are kept
+    const O = {
+      time: { w: 10, t: `It is ${time} on a ${weekday}${tz ? `, and your clock is set to ${ALIAS[tz] || tz} (${offTxt})` : ''}.`, how: 'new Date() and Intl.DateTimeFormat().resolvedOptions().timeZone' },
+      device: { w: 9, t: D.os ? `You are on ${D.os}${D.br ? `, in ${D.br}` : ''}${D.c ? `, with ${D.c} cores` : ''}${D.g ? `, and the graphics chip calls itself ${D.g}` : ''}.` : `You are in ${D.br || 'a browser I could not place'}.`, how: 'navigator.userAgentData, navigator.hardwareConcurrency and the WebGL renderer string' },
+      window: { w: 4, t: coarse ? `You are on a touchscreen, ${innerWidth}px wide.` : `You are using a pointer, in a window ${innerWidth}px wide.`, how: "matchMedia('(pointer: coarse)') and window.innerWidth" },
+      lang: { w: names.length > 1 ? 3 : 2, t: names.length > 1 ? `Your browser speaks ${names[0]} and offers ${names.slice(1).join(' and ')} as well.` : `Your browser speaks ${names[0]}.`, how: 'navigator.languages' },
+      display: (hz >= 90 || (wide && hdr)) && { w: hz >= 90 ? 8 : 5, t: hz >= 90 ? `Your screen redraws ${hz} times a second. Most screens manage 60.` : 'Your display shows wide-gamut colour and HDR, which most screens cannot.', how: hz >= 90 ? 'the gaps between requestAnimationFrame callbacks' : "matchMedia('(color-gamut: p3)') and matchMedia('(dynamic-range: high)')" },
+      theme: { w: sysDark !== isDark() ? 8 : 5, t: sysDark !== isDark() ? `Your system asks for ${sysDark ? 'dark' : 'light'}, and you chose the ${isDark() ? 'night' : 'day'} file anyway.` : `Your system prefers ${sysDark ? 'dark' : 'light'}, and the page is in the ${isDark() ? 'night' : 'day'} file.${reduce() ? ' You also asked for less motion, and the page listened.' : ''}`, how: "matchMedia('(prefers-color-scheme: dark)') and the theme you toggled" },
+      focus: { w: onPage > 20000 ? 7 : 4, t: `You have been here ${dur} and read ${depth}% of the file.${stayed ? ` You stayed longest on Case 00${longest[0]}, ${TITLES[longest[0]]}.` : ' You have not stopped for long on any case yet.'}`, how: 'performance.now(), your scroll position and an IntersectionObserver on each case' },
+      src: src.kind === 'none' ? { w: 3, t: 'No page sent you here: a link pasted into a message, a bookmark, or an address typed by hand.', how: 'document.referrer, which was empty' } : { w: 8, t: `You arrived from ${src.name}.`, how: 'document.referrer' },
+      hover: lingered && { w: 9, t: `Before you pressed anything, your pointer rested on Case 00${lingered[0]} for ${spanOf(lingered[1])}.`, how: 'pointerenter and pointerleave on the case tags' },
+      away: sig.away > 0 && { w: 8, t: `You left this tab ${plural(sig.away, 'time', 'times')}, for ${spanOf(sig.awayMs)} in all, and came back.`, how: "document.addEventListener('visibilitychange')" },
+      bat: bat && { w: 8, t: `Your battery is at ${batPct}%${bat.charging ? ' and charging' : ' and not charging'}${!bat.charging && Number.isFinite(bat.dischargingTime) && bat.dischargingTime > 0 ? `, with about ${Math.floor(bat.dischargingTime / 3600)} h ${Math.round(bat.dischargingTime % 3600 / 60)} min left` : ''}.`, how: 'navigator.getBattery()' },
+      net: con && { w: 4, t: `Your connection reports ${con.effectiveType}${con.downlink ? `, about ${con.downlink} Mbit/s` : ''}${con.saveData ? ', with data saver on' : ''}.`, how: 'navigator.connection' },
+      style: (sig.dist > 3000 && sig.act > 2000) && { w: 6, t: `${speed > 2200 ? 'You scroll in quick flicks' : speed > 900 ? 'You scroll at a steady pace' : 'You scroll slowly, the way people do when they are reading'}${sig.back ? `, and have gone back up ${plural(sig.back, 'time', 'times')}` : ', and have not gone back up once'}.`, how: 'scroll events, with their timestamps' },
+      again: mem.visits > 1 && { w: 10, t: `This is visit number ${mem.visits}.${mem.before ? ` The last one was ${longAgo(Date.now() - mem.before)}.` : ''}`, how: 'localStorage, in this browser only' }
+    };
+    const ORDER = ['again', 'device', 'time', 'src', 'hover', 'theme', 'bat', 'display', 'away', 'style', 'net', 'focus', 'window', 'lang'];
+    const keep = Object.entries(O).filter(([, v]) => v).sort((a, b) => b[1].w - a[1].w).slice(0, 7).map(([k]) => k);
+    const obs = ORDER.filter(k => keep.includes(k)).map(k => ({ t: O[k].t, how: O[k].how }));
+
+    // deduced: three inferences drawn from the facts above, one about why you came, one about your attention, one about the moment
+    const intent = [];
+    if (mem.visits > 1) intent.push({ w: 10, c: 'sure', t: 'You came back. People who return are deciding, not browsing.' });
+    if (src.kind === 'work') intent.push({ w: 8, c: 'probably', t: 'LinkedIn sent you. You are weighing a person, not a repository, so the first screen matters more than the last.' });
+    if (src.kind === 'code') intent.push({ w: 8, c: 'probably', t: 'GitHub sent you. You want proof, so I would start at the evidence.' });
+    if (src.kind === 'search') intent.push({ w: 7, c: 'a guess', t: 'You searched for a name. People do that after someone mentioned it, which means someone already speaks well of this file.' });
+    if (src.kind === 'chat' || src.kind === 'mail') intent.push({ w: 7, c: 'probably', t: 'Someone sent you this on purpose. A personal link is the best introduction there is.' });
+    if (src.kind === 'none') intent.push({ w: 5, c: 'a guess', t: 'No referrer. Someone handed you this link directly, which is the best kind of introduction.' });
+    if (lingered) intent.push({ w: 9, c: 'probably', t: `Your pointer went to Case 00${lingered[0]} before anything else. That is the one you came to judge.` });
+    const attn = [];
+    if (bat && batPct < 25 && !bat.charging) attn.push({ w: 9, c: 'sure', t: 'Low battery and unplugged. You are reading on borrowed time, so I will be quick.' });
+    if (D.phone) attn.push({ w: 7, c: 'probably', t: 'A small screen and one thumb. You will skim, so the numbers are in the evidence section.' });
+    else if (innerWidth >= 1100 && share >= 70) attn.push({ w: 6, c: 'probably', t: 'A large window, a pointer, and nothing else beside it. You read rather than skim. Good.' });
+    if (!D.phone && share < 60) attn.push({ w: 7, c: 'probably', t: 'The window is not maximised, so something else is open next to it. I am competing with that. I like the odds.' });
+    if (sig.away > 0) attn.push({ w: 8, c: 'a guess', t: 'You left and came back. Whatever you checked, I hope it was a comparison.' });
+    if (speed > 2200) attn.push({ w: 6, c: 'probably', t: 'You scroll fast. You are scanning for a reason to stay. The evidence section is that reason.' });
+    const moment = [];
+    if (h < 5) moment.push({ w: 6, c: 'a guess', t: 'The small hours. People who read portfolios now usually have a project of their own that they are avoiding. I will not ask which.' });
+    else if (h < 12) moment.push({ w: 6, c: 'a guess', t: weekend ? 'A weekend morning, and you opened a portfolio. Either you are hiring, or you like this sort of thing. Both are respectable.' : 'Morning. Either you are hiring, or you are putting off the first task of the day. Both are respectable.' });
+    else if (h < 17) moment.push({ w: 6, c: 'a guess', t: weekend ? 'A weekend afternoon. Nobody reads portfolios out of duty on a weekend. You are curious.' : 'Daytime, between other things. A tab you meant to close, and have not. Keep it.' });
+    else if (h < 21) moment.push({ w: 6, c: 'a guess', t: 'Evening. The work is done and you are still looking at other people’s work. A good sign.' });
+    else moment.push({ w: 6, c: 'a guess', t: 'Late. You are either very curious or very close to a deadline.' });
+    if (stayed) moment.push({ w: 8, c: 'probably', t: LIKES[longest[0]] });
+    moment.push({ w: stayed ? 5 : 7, c: 'sure', t: depth < 45 ? 'You have not reached the evidence yet. That is where the numbers are.' : depth > 88 ? 'You read nearly to the end. That is rarer than it should be.' : 'You read with some patience. It shows.' });
+    const used = new Set(), take = L => { const d = L.sort((a, b) => b.w - a.w).find(x => !used.has(x.t)); if (d) used.add(d.t); return d; };
+    const dedu = [take(intent) || take(moment), take(attn) || take(moment), take(moment)].filter(Boolean);
+
+    // the bet: which case you will stop on next. A real guess, scored against what you do.
+    const nums = Object.keys(TITLES);
+    const pick = lingered ? lingered[0] : (stayed ? longest[0] : nums[0]);
+    const basis = lingered ? 'because your pointer rested there' : stayed ? 'because you stayed there longest' : 'because most people start at the start';
+    return { obs, ded: dedu, bet: { pick, basis, sure: lingered ? 'better than even' : stayed ? 'about even' : 'one in three, honestly' } };
+  }
+
+  /* ------------------------------------------------------------ Case 000, inline: the redaction bars lift, then the reading is marked */
+  const cs = $('#coldSheet'), csGo = $('#coldGo'), csObs = $('#coldObs'), csDed = $('#coldDed'), csBet = $('#coldBet');
+  const csHow = $('#coldHow'), csKeep = $('#coldKeep'), csLead = $('#coldLead');
+  let readTok = 0, betWatch = 0;
+  csHow.addEventListener('click', () => {
+    const on = cs.dataset.how !== 'on';
+    cs.dataset.how = on ? 'on' : 'off'; csHow.setAttribute('aria-expanded', String(on)); csHow.textContent = on ? 'Hide how I knew' : 'Show how I knew';
+  });
+  function watchBet(pick) {
+    clearInterval(betWatch); const since = performance.now();
+    betWatch = setInterval(() => {
+      const t = performance.now();
+      const hit = Object.keys(TITLES).find(n => entered[n] && t - Math.max(entered[n], since) > 2500);
+      if (!hit) return;
+      clearInterval(betWatch);
+      const ok = hit === pick; if (ok) mem.hit++; else mem.miss++; saveMem();
+      const rec = mem.hit + mem.miss > 1 ? ` (${mem.hit} for ${mem.hit + mem.miss} so far)` : '';
+      csBet.dataset.res = ok ? 'hit' : 'miss';
+      csBet.replaceChildren(Object.assign(document.createElement('strong'), { textContent: ok ? 'Called it.' : 'Wrong.' }), document.createTextNode(` Case 00${hit}${ok ? '' : `, not 00${pick}`}${rec}.`));
+      say2(ok ? `Called it: Case 00${hit}.` : `Wrong: you chose Case 00${hit}. Noted.`);
+    }, 400);
+  }
+  async function runCold() {
+    const tok = ++readTok, { obs, ded, bet } = coldRead(), gap = reduce() ? 0 : 520;
+    csObs.replaceChildren(...obs.map(o => {
+      const li = document.createElement('li'), t = Object.assign(document.createElement('span'), { className: 't', textContent: o.t });
+      const how = Object.assign(document.createElement('small'), { className: 'how', textContent: o.how });
+      const bar = Object.assign(document.createElement('i'), { className: 'bar' }); bar.style.setProperty('--w', '100%'); li.append(t, how, bar); return li;
+    }));
+    csDed.hidden = true; csBet.hidden = true; csBet.removeAttribute('data-res'); clearInterval(betWatch);
+    csGo.textContent = 'Reading'; csGo.disabled = true; csLead.textContent = 'Subject: you. Source: this window. Open.';
+    await sleep(reduce() ? 0 : 200);
+    for (const li of $$('li', csObs)) { if (tok !== readTok) return; li.classList.add('on'); await sleep(gap); }
+    await sleep(reduce() ? 0 : 250); if (tok !== readTok) return;
+    csDed.replaceChildren(...ded.map(d => {
+      const p = document.createElement('p'); p.className = 'wr';
+      const s = document.createElement('span'); s.className = 'dt'; s.textContent = d.t;
+      const c = document.createElement('span'); c.className = 'cf'; c.textContent = `(${d.c})`;
+      p.append(s, ' ', c); return p;
+    }));
     csDed.hidden = false;
     $$('.wr', csDed).forEach((p, i) => { p.style.setProperty('--d', (i * .8) + 's'); p.classList.remove('play'); void p.offsetWidth; p.classList.add('play'); });
+    await sleep(reduce() ? 0 : ded.length * 800 + 900); if (tok !== readTok) return;
+    csBet.replaceChildren(document.createTextNode(`My bet: Case 00${bet.pick} next.`));
+    csBet.hidden = false; csBet.classList.remove('play'); void csBet.offsetWidth; csBet.classList.add('play');
+    watchBet(bet.pick);
     csGo.textContent = 'Read me again'; csGo.disabled = false; cs.dataset.state = 'read';
-  }, 200 + items.length * gap + 250);
-}
-csGo.addEventListener('click', runCold);
+    csHow.hidden = false; csKeep.hidden = false;
+  }
+  csGo.addEventListener('click', runCold);
+  $('#coldForget').addEventListener('click', () => {
+    try { localStorage.removeItem(MEM); } catch { /* storage may be blocked */ }
+    mem = { visits: 1, first: Date.now(), last: Date.now(), before: 0, hit: 0, miss: 0 };
+    say2('Cleared. Next time I start from nothing.');
+  });
 
-const dlg = $('#c0');
-function openC0() {
-  if (dlg.open) return;
-  const { obs, ded } = coldRead();
-  $('#c0obs').replaceChildren(...obs.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
-  $('#c0ded').replaceChildren(...ded.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-  document.body.style.overflow = 'hidden';
-  dlg.showModal();
-}
-dlg.addEventListener('close', () => { document.body.style.overflow = ''; if (location.hash === '#case-000') history.replaceState(null, '', location.pathname + location.search); });
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-$('#c0x').addEventListener('click', () => dlg.close());
-$('#door').addEventListener('click', openC0);
-addEventListener('hashchange', () => { if (location.hash === '#case-000') openC0(); });
+  const dlg = $('#c0');
+  function openC0() {
+    if (dlg.open) return;
+    const { obs, ded } = coldRead();
+    $('#c0obs').replaceChildren(...obs.map(o => { const li = document.createElement('li'); li.textContent = o.t; return li; }));
+    $('#c0ded').replaceChildren(...ded.map(d => { const p = document.createElement('p'); p.textContent = d.t; return p; }));
+    document.body.style.overflow = 'hidden';
+    dlg.showModal();
+  }
+  dlg.addEventListener('close', () => { document.body.style.overflow = ''; if (location.hash === '#case-000') history.replaceState(null, '', location.pathname + location.search); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('#c0x').addEventListener('click', () => dlg.close());
+  $('#door').addEventListener('click', openC0);
+  addEventListener('hashchange', () => { if (location.hash === '#case-000') openC0(); });
 
 /* ------------------------------------------------------------ smooth anchors: an eased glide down the thread */
 let gid = 0, gActive = 0;

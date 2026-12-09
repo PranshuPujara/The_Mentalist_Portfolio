@@ -57,6 +57,7 @@ Optional. Tunes the live figures. Leave it out to use the defaults.
 |---|---|
 | `title` | The browser-tab title, and the title in link previews. |
 | `description` | The sentence search engines and link previews show. About 160 characters reads best; the build warns above 200. |
+| `url` | Optional. The address the site will live at, starting with `https://` (for GitHub Pages: `https://name.github.io/repo/`). With it, a shared link shows a picture: the build adds the canonical address and the preview tags, and copies `images/og.jpg` next to `index.html`. Without it the build warns and shared links show text only. Draw the picture with `python3 scripts/og.py`. |
 
 ## hero
 

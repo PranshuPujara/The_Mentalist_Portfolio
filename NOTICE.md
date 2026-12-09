@@ -4,7 +4,7 @@ What the [MIT licence](LICENSE) covers, and what it does not.
 
 ## Covered by the MIT licence
 
-The code (`build.py`, `content.py`, `gen.py`, `metrics.py`, `tour_art.py`, `tour_scene.py`, `validate.py`, `scripts/`, everything in `src/` except the fonts), the documentation in `docs/`, the workflows, and the made-up example in `examples/mira/`. Use it, change it, publish it, including commercially.
+The code (`build.py`, `content.py`, `gen.py`, `metrics.py`, `tour_art.py`, `tour_scene.py`, `validate.py`, `scripts/`, everything in `src/` except the fonts), the documentation in `docs/`, the workflows, and the made-up example in `examples/sheldon/`. Use it, change it, publish it, including commercially.
 
 ## Not covered: the author's own content
 

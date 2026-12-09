@@ -47,7 +47,8 @@
       "required": ["title", "description"],
       "properties": {
         "title": { "type": "string", "description": "Browser tab title and link-preview title." },
-        "description": { "type": "string", "maxLength": 200, "description": "Search-result and link-preview text. About 160 characters reads best." }
+        "description": { "type": "string", "maxLength": 200, "description": "Search-result and link-preview text. About 160 characters reads best." },
+        "url": { "type": "string", "description": "Optional. The address the site will live at, starting with https://. With it, shared links show a preview picture (images/og.jpg; draw it with scripts/og.py)." }
       }
     },
 

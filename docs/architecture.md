@@ -114,13 +114,13 @@ Three is built into the design, and changing it touches several places, so it is
 - the three case cards on the whiteboard, each with a fixed position, in `tour_scene.py`, and the lines of the camera path that visit them in `tour.js`;
 - the hero thread that connects the tags to the cases in `main.js`;
 - the project filter buttons under the toolkit and the `data-c` values on its items;
-- the closing cold read in `main.js`, which names the case a visitor stayed on longest.
+- the cold read in `main.js` (`coldRead`, `runCold`). It reads only this window: clock and time zone, device and graphics chip (`userAgentData`, WebGL renderer string), the screen's refresh rate (timed from `requestAnimationFrame`), window and screen, battery and connection where the browser offers them, `document.referrer`, language, theme, and what the visitor has done on the page (tabs left, scroll style, where the pointer rested on the case tags, which case held them longest). Each fact carries the call that produced it, shown by "Show how I knew". The seven most specific facts are kept, three short deductions are drawn from them, and one bet (which case the visitor stops on next) is scored live against what they do. The only thing stored is `pj-cold` in `localStorage` (visit count, last visit, the bet's score); "Clear what I kept" on the sheet removes it. Nothing is sent anywhere. Case dwell counts a case as in view when more than half of it, or more than half of the window for a tall case, is visible.
 
 ## Testing a change
 
 There is no test framework; the checks are the ones a reader would make.
 
-1. **It builds, twice.** Both `python3 build.py` and `python3 build.py --profile examples/mira/profile.json --out /tmp/example` finish without errors. The second proves nothing is hard-wired to the original author. Pull requests run both automatically.
+1. **It builds, twice.** Both `python3 build.py` and `python3 build.py --profile examples/sheldon/profile.json --out /tmp/example` finish without errors. The second proves nothing is hard-wired to the original author. Pull requests run both automatically.
 2. **Nothing leaks.** The example's page must contain none of the original author's text:
    ```sh
    grep -i -e pranshu -e pujara -e nirma /tmp/example/index.html   # should print nothing

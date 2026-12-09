@@ -2,10 +2,10 @@
   "$schema": "../../profile.schema.json",
 
   "person": {
-    "first": "Mira",
-    "last": "Okafor",
-    "initials": "MO",
-    "email": "mira@example.com",
+    "first": "Sheldon",
+    "last": "Cooper",
+    "initials": "SC",
+    "email": "sheldon@example.com",
     "github": "YOUR_GITHUB_USERNAME",
     "linkedin": "YOUR_LINKEDIN_HANDLE",
     "resume": ""
@@ -18,8 +18,9 @@
   },
 
   "site": {
-    "title": "Mira Okafor, Case File",
-    "description": "Portfolio of Mira Okafor: backend engineer who likes logistics, graphs, and systems that fail gracefully."
+    "title": "Sheldon Cooper, Case File",
+    "description": "Portfolio of Sheldon Cooper: backend engineer who likes logistics, graphs, and systems that fail gracefully.",
+    "url": ""
   },
 
   "hero": {
@@ -34,7 +35,7 @@
     "lede": "Backend engineer, formerly a logistics analyst. The rest is in the file.",
     "filedBy": "Subject file, as filed by the subject herself.",
     "fields": [
-      { "label": "Subject", "value": "Mira Okafor" },
+      { "label": "Subject", "value": "Sheldon Cooper" },
       { "label": "Occupation", "value": "Backend engineer, routing and scheduling" },
       { "label": "Training", "value": "BSc Mathematics and Computing, 2021" },
       { "label": "Record", "value": "Top 3.2 percent on LeetCode", "circle": "3.2", "note": "checked twice." },
@@ -143,10 +144,10 @@
   "tour": {
     "question": "who is she?",
     "city": "OSLO",
-    "summary": "Mira Okafor, a backend engineer, 600 problems solved, 40 contests, LeetCode 2010, Codeforces 1650, CodeChef 1830, and a regional contest rank of 14 out of 220.",
+    "summary": "Sheldon Cooper, a backend engineer, 600 problems solved, 40 contests, LeetCode 2010, Codeforces 1650, CodeChef 1830, and a regional contest rank of 14 out of 220.",
     "dialogue": [
       ["— What do we got?", "— A file left open on the table. Nobody around."],
-      ["— So whose is it?", "— Mira Okafor. Backend engineer."],
+      ["— So whose is it?", "— Sheldon Cooper. Backend engineer."],
       ["— Where does she work?", "— Routing and scheduling. Oslo."],
       ["— Is she asleep?", "— She is thinking. It looks the same."],
       ["— What does she do all day?", "— Six hundred problems. Forty contests."],

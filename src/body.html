@@ -100,22 +100,26 @@
       <h2 id="h-cold">Before the file, a cold read.</h2>
       <p class="sd">Everything below comes from your own browser, and goes nowhere else.</p>
     </header>
-    <div class="cold-sheet paper" id="coldSheet" data-state="sealed">
+    <div class="cold-sheet paper" id="coldSheet" data-state="sealed" data-how="off">
       <div class="cs-head">
-        <p class="typed">Subject: you. Source: this window. Sealed until you ask.</p><button class="cold-go" id="coldGo"
-          type="button">Read me</button>
+        <p class="typed" id="coldLead">Subject: you. Source: this window. Sealed until you ask.</p>
+        <div class="cs-act"><button class="cold-go" id="coldGo" type="button">Read me</button><button class="cold-sub"
+            id="coldHow" type="button" aria-expanded="false" hidden>Show how I knew</button></div>
       </div>
       <ol class="cs-obs" id="coldObs" aria-live="polite">
-        <li><span class="t"></span><i class="bar" style="--w:58%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:74%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:66%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:82%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:70%"></i></li>
-        <li><span class="t"></span><i class="bar" style="--w:52%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:58%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:74%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:66%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:82%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:70%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:52%"></i></li>
+        <li><span class="t"></span><small class="how"></small><i class="bar" style="--w:64%"></i></li>
       </ol>
       <div class="cs-ded" id="coldDed" hidden></div>
-      <p class="cs-how">Most of what looks like mind reading is attention. That is also most of engineering. If I got
-        any of it wrong, tell me how. It rarely happens.</p>
+      <p class="cs-bet" id="coldBet" hidden></p>
+      <p class="cs-how">Most of what looks like mind reading is attention.</p>
+      <p class="cs-keep" id="coldKeep" hidden>Nothing leaves this browser. <button type="button" id="coldForget">Clear
+          what I kept</button></p>
     </div>
   </section>
 

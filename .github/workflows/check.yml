@@ -17,7 +17,7 @@ jobs:
       - name: Build from profile.json
         run: python3 build.py --out /tmp/site
       - name: Build the example fork
-        run: python3 build.py --profile examples/mira/profile.json --out /tmp/example
+        run: python3 build.py --profile examples/sheldon/profile.json --out /tmp/example
       - name: Example contains none of the original author's text
         run: |
           if grep -q -i -e pranshu -e pujara -e nirma /tmp/example/index.html; then

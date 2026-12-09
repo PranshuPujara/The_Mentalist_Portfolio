@@ -527,17 +527,19 @@
     noteT = setTimeout(() => { if (!note.matches(':hover,:focus-within')) note.classList.remove('on'); else noteT = setTimeout(hint.off, 2500); }, 3200);
   }
   hint.off = () => note.classList.remove('on');
-  // Start over is a fresh load of the page, from the top: nothing about the film is carried over, so nothing can be half drawn or left in an old state.
-  /* Start over without reloading the page. The film dips to dark, the page goes back to the top, everything the film remembers about where it has been is reset, the scene is
-     drawn again from the first frame the way it is on a first visit, and then the cover lifts on the gate. Input is held at the top for the whole time, so leftover scroll
-     momentum cannot carry the new walk past the title. If anything goes wrong, or it takes too long, the page is reloaded as before. */
-  function hardRestart() {
+  /* Start over is a fresh load of the page, from the top: nothing about the film is carried over, so nothing can be half drawn or left in an old state. The picture dips to dark
+     first and the reload happens only once that dark has actually been painted, so the old scene never flashes and the new page opens already under its cover (the cover and the
+     page background are dark from the very first paint, and the cover only lifts when the gate has been drawn). Input is held for the whole time. */
+  async function hardRestart() {
+    if (restarting === 'reload') return;
+    restarting = 'reload'; boot = true; bootY = 0; auto = null; note.classList.remove('on'); ui();
+    veilBusy = true; stage.classList.add('veil');
     try { sessionStorage.setItem('pj-restart', '1'); } catch (_) { }
     try { history.replaceState({ pjRestart: 1 }, '', location.pathname + location.search); } catch (_) { }
     try { history.scrollRestoration = 'manual'; } catch (_) { }
-    stage.classList.add('veil');
+    await wait(300); await frames(2);                                    // the cover is fully down and has been drawn
     scrollTo({ top: 0, behavior: 'instant' });
-    setTimeout(() => location.reload(), 120);
+    location.reload();
   }
   /* Going to a place in the film without walking there: Start over (the gate) and the chapter marks both land here. The film dips to dark, the page goes to that spot, everything
      the film remembers about where it has been is reset, the scene is drawn again around the new spot (the layers that come and go are switched on first, the way a first visit
@@ -567,7 +569,7 @@
     stage.classList.remove('veil'); veilBusy = false; restarting = false; ui(); chapUI(); kick();
     setTimeout(() => { boot = false; bootY = 0; }, 600);
   }
-  const restart = () => enter(0);
+  const restart = () => hardRestart();
   restartBtn.addEventListener('click', restart);
   note.querySelector('button').addEventListener('click', restart);
 
@@ -578,7 +580,7 @@
   chap.innerHTML = '<ol>' + CHAPTERS.map(([n], i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button></li>`).join('') + '</ol>';
   $('#hud').appendChild(chap);
   chapEls = [...chap.querySelectorAll('button')];
-  chapEls.forEach((b, i) => b.addEventListener('click', () => { if (!restarting) enter(CHAPTERS[i][1]); }));
+  chapEls.forEach((b, i) => b.addEventListener('click', () => { if (!restarting) { if (CHAPTERS[i][1] === 0) hardRestart(); else enter(CHAPTERS[i][1]); }; }));
   let chapT = 0;
   function chapUI() {
     let c = 0; CHAPTERS.forEach(([, at], i) => { if (target >= at - .002) c = i; });
@@ -696,7 +698,7 @@
   const frames = n => new Promise(res => { const f = () => --n <= 0 ? res() : requestAnimationFrame(f); requestAnimationFrame(f); });
   const show = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (boot && scrollY > 0) { scrollTo({ top: 0, behavior: 'instant' }); readScroll(); cur = target; render(cur); }
-    stage.classList.add('ready'); if (chapEls) chapUI();
+    stage.classList.add('ready'); root.classList.add('tour-ready'); if (chapEls) chapUI();
     if (boot) setTimeout(() => { boot = false; try { history.scrollRestoration = 'auto'; } catch (_) { } }, 700);
   }));
   // The film is walked through once, under its cover, before anyone sees it: the gate, the corridor and the first room are drawn, the layers that come and go along the way
@@ -718,6 +720,7 @@
     warming = false; show(); if (cur !== target) kick();
   }
   setTimeout(() => warm(), 1500);   // if the fonts never report in, start anyway
+  setTimeout(() => { if (!stage.classList.contains('ready')) { warming = false; layout(); readScroll(); cur = target; render(cur); show(); } }, 10000);   // and if the warm-up itself stalls, show the gate as it is rather than keep the cover down for good
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => warm());
   addEventListener('load', () => { layout(); readScroll(); cur = target; render(cur); });
 

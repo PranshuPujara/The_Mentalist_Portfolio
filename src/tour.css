@@ -4,6 +4,11 @@
   display: none
 }
 
+/* while the film is still being drawn the page behind it is dark too, so nothing bright can show between the old page and the new one, or at the edges of the cover */
+html.has-tour:not(.tour-ready) {
+  background: #090504
+}
+
 .has-tour {
   --tl: 1830;
   --pin: 200vh;
@@ -53,7 +58,7 @@
 .has-tour .stage:not(.ready)::after {
   opacity: .997;
   transition: none;
-  animation: coverOff .01s 4s forwards
+  animation: coverOff .01s 14s forwards
 }
 
 @keyframes coverOff {
@@ -107,7 +112,7 @@
   text-transform: none;
   color: rgba(240, 225, 200, .5);
   opacity: 0;
-  animation: coverNote .6s .7s forwards, coverOff .01s 4s forwards;
+  animation: coverNote .6s .7s forwards, coverOff .01s 14s forwards;
   pointer-events: none
 }
 

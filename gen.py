@@ -62,6 +62,20 @@ def fingerprint():
             f'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".88">{body}</g></svg>')
 
 
+def brand_favicon(initials):
+    """Browser tab icon: data URI for images/logo.png (or logo.jpg) when present, or the initials SVG seal."""
+    img_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
+    img_path = next((os.path.join(img_dir, n) for n in ("logo.png", "logo.jpg", "logo.jpeg") if os.path.isfile(os.path.join(img_dir, n))), None)
+    if img_path:
+        mime, _, _ = image_info(img_path)
+        with open(img_path, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+        return f"data:{mime};base64,{b64}"
+    return (f"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0A08'/%3E"
+            f"%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23C9A85A' stroke-width='1.6'/%3E"
+            f"%3Ctext x='16' y='20.8' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='12.5' fill='%23C9A85A'%3E{initials}%3C/text%3E%3C/svg%3E")
+
+
 def print_back():
     """The other side of the print card: uses images/print-back.jpg when present, or the original faceless SVG fallback."""
     img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "print-back.jpg")
@@ -107,15 +121,15 @@ def forge():
         fillattr = 'fill="currentColor"' if i == 0 else ""
         rows += (f'<circle cx="354" cy="{y}" r="5" class="ln" stroke-width="1.4" {fillattr}/>'
                  f'<path d="M370 {y} h{w}" class="ln2" stroke-width="2" stroke-linecap="round" opacity=".6"/>')
-    return ('<svg class="ex ex-forge" viewBox="0 0 520 352" role="img" aria-label="Schematic. Problems from Codeforces, LeetCode and GeeksforGeeks run into one list of 10K+ problems, with a friends-only filter and a tally of 70+ users.">'
+    return ('<svg class="ex ex-forge" viewBox="0 0 520 352" role="img" aria-label="Schematic. Problems from Codeforces, LeetCode and GeeksforGeeks run into one list of 10K+ problems, with a friends-only filter and a tally of 100+ users.">'
             f'{ch}{th}'
             '<rect x="330" y="58" width="172" height="214" rx="5" fill="var(--paper)" class="ln" stroke-width="1.6"/>'
             '<path d="M346 84 h110 M346 96 h86" class="ln2" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>'
             '<g class="g-prob"><text x="416" y="156" text-anchor="middle" font-size="58" class="disp ink" data-count="10" data-suffix="K+">10K+</text>'
             '<text x="416" y="182" text-anchor="middle" font-size="16" class="ink2">problems</text></g>'
-            '<g class="g-users"><text x="416" y="156" text-anchor="middle" font-size="58" class="disp ink">70+</text>'
+            '<g class="g-users"><text x="416" y="156" text-anchor="middle" font-size="58" class="disp ink">100+</text>'
             '<text x="416" y="182" text-anchor="middle" font-size="16" class="ink2">unique users</text>'
-            '<text x="416" y="204" text-anchor="middle" font-size="16" class="ink2">200+ sessions</text></g>'
+            '<text x="416" y="204" text-anchor="middle" font-size="16" class="ink2">280+ sessions</text></g>'
             f'<g class="rows">{rows}</g>'
             '<g class="fswitch"><rect x="330" y="296" width="172" height="36" rx="18" class="ln" stroke-width="1.4"/>'
             '<text x="350" y="319" font-size="14.5" class="ink2">friends only</text>'

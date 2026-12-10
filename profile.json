@@ -77,7 +77,7 @@
         "value": "Clever solutions, elegant engineering, unconventional ideas."
       }
     ],
-    "words": "I like ==noticing what other people walk past==. These days that means algorithms, machine learning, and building products that are genuinely useful. I'm drawn to clever solutions and unconventional ideas, and to problems that turn out to be more interesting than they first looked. Away from the keyboard, I prefer a good mystery.",
+    "words": "Curious about overlooked details, hidden patterns, and mysteries. Somewhere between algorithms, competitive programming, and building things just to see where ideas lead. ==There's more to things than meets the eye.==",
     "wordsCredit": "In his own words."
   },
   "cases": [
@@ -89,10 +89,11 @@
       "brief": "A full-stack competitive programming platform. It gathers 10K+ problems from Codeforces, LeetCode, and GeeksforGeeks in one place, then tracks how you actually work through them.",
       "tools": "React, Node.js, Express and Tailwind CSS, deployed on Vercel and Render.",
       "finds": [
-        "Real-time Codeforces submission tracking.",
+        "Codeforces, LeetCode and GeeksforGeeks APIs integrated, with real-time submission tracking.",
         "Solving streaks, problem timers, and rating and topic analytics.",
         "Friend-aware filtering.",
-        "[[70+]] unique users across [[200+]] sessions."
+        "[[100+]] unique users across [[280+]] sessions.",
+        "[[59%]] of those sessions come from returning users."
       ],
       "repo": "https://github.com/PranshuPujara/ForgeSolve",
       "live": "https://forgesolve.vercel.app/",

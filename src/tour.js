@@ -129,7 +129,7 @@
       portrait = vw / vh < .9;
       K = Math.max(vw / 1440, vh / 900);
       P = portrait ? 700 : 900;
-      seat.style.translate = portrait ? '-300px 0' : '';   // the view is narrow on a phone: the seated desk sits further into the wall so it never stands between her and the sleeper
+      seat.style.translate = portrait ? '-300px 0' : '';   // the view is narrow on a phone: the seated desk sits further into the wall so it never stands between her and Patrick Jane
       HW = vw / (2 * K); HH = vh / (2 * K);
       // reads first, writes after: none of these depend on the variables set below, and writing first would make every read force a fresh layout
       top0 = sec.getBoundingClientRect().top + scrollY;
@@ -155,7 +155,7 @@
       [0.285, -700, 0, -3, 0, 0],          // the eye crosses the door plane here, dead centre of the doorway
       [0.31, -790, -10, -3, -3, 0],        // the camera is the walking agent: she keeps walking straight up the aisle,
       [0.34, -890, -25, -2, -3.6, 0.4],
-      [0.375, -1040, -60, -2, -6.5, 1.0],   // slows to a stop beside the couch and looks at the sleeper for his exchange,
+      [0.375, -1040, -60, -2, -6.5, 1.0],   // slows to a stop beside the couch and looks at Patrick Jane for his exchange,
       [0.415, -1085, -60, -2, -6.5, 1.0],  // she lingers, then eases away: speed and gaze return together, no snap
       [0.43, -1106, -59, -2, -6.2, 0.95],
       [0.445, -1171, -56, -2, -5.4, 0.8],
@@ -206,7 +206,7 @@
       const hold = sstep(.37, .385, p) * (1 - sstep(.415, .44, p));        // she stands still at the couch: no footfall sway
       const walk = sstep(.21, .27, p) * (1 - sstep(.74, .8, p)) * (1 - hold);
       const z = fz(p);
-      const couch = sstep(.33, .375, p) * (1 - sstep(.43, .52, p));   // 1 while she stands in front of the sleeper; on a phone the view is narrow, so it centres on him exactly
+      const couch = sstep(.33, .375, p) * (1 - sstep(.43, .52, p));   // 1 while she stands in front of Patrick Jane; on a phone the view is narrow, so it centres on him exactly
       // before anything happens the camera is a person standing in a corridor, not a tripod
       const T = performance.now() / 1000, id = reduceMotion ? 0 : 1 - sstep(0, .05, p);
       const x = (portrait ? lerp(fx(p) * 2, -440, couch) : fx(p)) + Math.sin(p * 83) * 3 * walk + Math.sin(T * .55) * 5 * id;
@@ -574,7 +574,7 @@
   note.querySelector('button').addEventListener('click', restart);
 
   /* ---------- the chapters: a way back (and ahead) that does not walk the film backwards ---------- */
-  const CHAPTERS = [['The gate', 0], ['The doorway', .285], ['The sleeper', .37], ['The record', .53], ['The board', .73]];
+  const CHAPTERS = [['The gate', 0], ['The doorway', .285], ['Patrick Jane', .37], ['The record', .53], ['The board', .73]];
   const chap = document.createElement('nav');
   chap.className = 'chap'; chap.setAttribute('aria-label', 'Chapters of the walk');
   chap.innerHTML = '<ol>' + CHAPTERS.map(([n], i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button></li>`).join('') + '</ol>';

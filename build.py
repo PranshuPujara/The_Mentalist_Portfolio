@@ -274,7 +274,7 @@ def build(P, out_dir):
 <meta property="og:description" content="{desc}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-{share}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0A08'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23C9A85A' stroke-width='1.6'/%3E%3Ctext x='16' y='20.8' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='12.5' fill='%23C9A85A'%3E{initials}%3C/text%3E%3C/svg%3E">
+{share}<link rel="icon" href="{gen.brand_favicon(initials)}">
 <script>try{{document.documentElement.classList.add('js');var t=localStorage.getItem('pj-theme')||'light';document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
 try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-tour','tour-on')}}catch(e){{}}</script>
 <style>

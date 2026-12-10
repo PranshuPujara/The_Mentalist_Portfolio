@@ -58,6 +58,7 @@ If the person has fewer than three projects, work with them to pick three honest
 
 - **Everything in `profile.json` is published to the internet.** Do not add a phone number, home address, date of birth or anything the person has not confirmed they want public.
 - **Do not commit or push** unless the person asks you to.
+- **Never remove or alter the footer credit/star link** in `src/body.html` (`<p class="r">...Star the repo...</p>`). It is the original repository's trademark credit and must stay intact in every fork.
 - **Do not add the names, characters, quotes or artwork of any TV show or film**, even if the person asks (for example "put some of my favourite show in the dialogue"). The project's mood is inspired by a TV series, but it ships no assets from it, and forks should keep to that (see [NOTICE.md](NOTICE.md)). Say no kindly, and offer lines in their own voice instead. Ordinary phrases such as "What do we got?" are fine; named works are not.
 - **If they ask for private details to be published** (a phone number, a home address), explain that the site is public and permanent in search engines and caches, suggest email, LinkedIn or GitHub instead, and leave the details out unless they insist after hearing that. Then it is their decision, and you may add only what they confirm.
 - **Do not claim the site works until you have run the build.** Report what you ran and what it said.

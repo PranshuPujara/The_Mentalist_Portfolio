@@ -98,7 +98,7 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, f"example build failed: {res.stderr}")
             with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
-                html = f.read().lower()
+                html = f.read().replace("https://github.com/PranshuPujara/The_Mentalist_Postfolio", "").lower()
         for token in ("pranshu", "pujara", "nirma"):
             self.assertNotIn(token, html, f"Author token '{token}' leaked into example build")
 
@@ -272,7 +272,8 @@ class TestExampleFork(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"example build failed: {res.stdout}{res.stderr}")
             html = read_page(out)
         self.assertIn("Sheldon", html)
-        self.assertEqual(SHOW_NAMES.findall(html), [], "the example page carries the original show's names")
+        cleaned = html.replace("https://github.com/PranshuPujara/The_Mentalist_Postfolio", "")
+        self.assertEqual(SHOW_NAMES.findall(cleaned), [], "the example page carries the original show's names")
 
 
 class TestLinkPreview(unittest.TestCase):

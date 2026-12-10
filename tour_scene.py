@@ -280,7 +280,7 @@ def cl_cctv():
     s += '<path d="M24 62H186M24 70H186" stroke="#000" opacity=".0"/>'
     s += "</g>"
     s += '<rect x="24" y="62" width="162" height="104" fill="none" stroke="#000" stroke-opacity=".5"/>'
-    s += '<text x="32" y="78" font-family="PJ Type" font-size="10" fill="#8affc0" opacity=".85">CAM 02</text><text x="180" y="160" text-anchor="end" font-family="PJ Type" font-size="10" fill="#8affc0" opacity=".85">02:14</text>'
+    s += '<text x="32" y="78" font-family="PJ Type" font-size="10" fill="#8affc0" opacity=".85">CAM 02</text><text x="180" y="160" text-anchor="end" font-family="PJ Type" font-size="10" fill="#8affc0" opacity=".85">03:38</text>'
     s += '<circle cx="176" cy="74" r="3.5" fill="#e0443a" class="ring"/>'
     return svg(w, h, s), w, h
 
@@ -391,7 +391,7 @@ def wall_back():
     W, H = 1800, 720
     s = f'<rect width="{W}" height="{H}" fill="url(#tx-brick)"/><rect width="{W}" height="{H}" fill="url(#tw-fade)"/>'
     s += '<rect x="60" y="150" width="140" height="548" fill="#2b1d14" stroke="#0d0806" stroke-width="4"/><circle cx="176" cy="430" r="8" fill="#c9a85a"/><rect x="82" y="108" width="96" height="26" fill="#1a0f0b"/><text x="130" y="127" text-anchor="middle" font-family="PJ Type" font-size="14" fill="#e8d8a8">EXIT</text>'
-    s += '<g transform="translate(1590 170)"><circle r="64" fill="#efe6d0" stroke="#1a0f0b" stroke-width="7"/>' + "".join(f'<path d="M0 -58V-50" stroke="#1a0f0b" stroke-width="3" transform="rotate({i*30})"/>' for i in range(12)) + '<path d="M0 0L-18 -38" stroke="#1a0f0b" stroke-width="6" stroke-linecap="round"/><path d="M0 0L48 -2" stroke="#1a0f0b" stroke-width="4" stroke-linecap="round"/><circle r="5" fill="#b01e2f"/></g>'
+    s += '<g transform="translate(1590 170)"><circle r="64" fill="#efe6d0" stroke="#1a0f0b" stroke-width="7"/>' + "".join(f'<path d="M0 -58V-50" stroke="#1a0f0b" stroke-width="3" transform="rotate({i*30})"/>' for i in range(12)) + '<path d="M0 0V-42" transform="rotate(109)" stroke="#1a0f0b" stroke-width="6" stroke-linecap="round"/><path d="M0 0V-48" transform="rotate(228)" stroke="#1a0f0b" stroke-width="4" stroke-linecap="round"/><circle r="5" fill="#b01e2f"/></g>'
     s += f'<rect y="{H-30}" width="{W}" height="30" fill="#1a0f0b"/>'
     s += A.cabinet(1460, 440, 120, 250, 4) + A.cabinet(1590, 470, 110, 220, 3)
     return svg(W, H, s)
@@ -512,8 +512,8 @@ def doorwall():
     cx, cy = ox + 880, ht - 250
     s += (f'<circle cx="{cx+5}" cy="{cy+9}" r="62" fill="#000" opacity=".3"/><circle cx="{cx}" cy="{cy}" r="60" fill="#8a6a2a" stroke="#2b2118" stroke-width="3"/><circle cx="{cx}" cy="{cy}" r="52" fill="#efe6cf"/>'
           + tick_marks(cx, cy)
-          + f'<path d="M{cx} {cy}L{cx+math.sin(math.radians(67))*28:.1f} {cy-math.cos(math.radians(67))*28:.1f}" stroke="#1a120a" stroke-width="5" stroke-linecap="round"/>'
-          f'<path d="M{cx} {cy}L{cx+math.sin(math.radians(84))*42:.1f} {cy-math.cos(math.radians(84))*42:.1f}" stroke="#1a120a" stroke-width="3" stroke-linecap="round"/><circle cx="{cx}" cy="{cy}" r="4" fill="#7a1f2b"/>')
+          + f'<path d="M{cx} {cy}L{cx+math.sin(math.radians(109))*28:.1f} {cy-math.cos(math.radians(109))*28:.1f}" stroke="#1a120a" stroke-width="5" stroke-linecap="round"/>'
+          f'<path d="M{cx} {cy}L{cx+math.sin(math.radians(228))*42:.1f} {cy-math.cos(math.radians(228))*42:.1f}" stroke="#1a120a" stroke-width="3" stroke-linecap="round"/><circle cx="{cx}" cy="{cy}" r="4" fill="#7a1f2b"/>')
     # a notice board, left
     bx, by = ox - 1000, ht - 180
     s += (f'<rect x="{bx-10}" y="{by-10}" width="330" height="236" fill="url(#tdw-wood)" stroke="#0d0806" stroke-width="3"/><rect x="{bx}" y="{by}" width="310" height="216" fill="#8a6a45"/><rect x="{bx}" y="{by}" width="310" height="216" fill="#000" opacity=".1"/>')
@@ -894,7 +894,7 @@ def tour_html():
     props += motes
 
     titles = [c["title"] for c in PF["cases"]]
-    transcript = ("A short film plays before the page. It is two in the morning in a case room. Agents work at their desks and talk about one file: "
+    transcript = ("A short film plays before the page. It is twenty to four in the morning in a case room. Agents work at their desks and talk about one file: "
                   f"{PF['tour']['summary']} "
                   "Someone lies on the couch with a teacup on his chest. Rain runs down the windows. "
                   f"The camera ends on a whiteboard with three cases pinned to it: {titles[0]}, {titles[1]}, and {titles[2]}.")
@@ -909,13 +909,13 @@ def tour_html():
     </div>
     <div class="fx bloom" id="bloom"></div><div class="fx flash"></div><div class="fx vig"></div><div class="fx grain"></div>
     <div class="title" id="title">
-      <p class="t-time">02:14 a.m. Case room 2.</p>
+      <p class="t-time">03:38 a.m. Case room 2.</p>
       <p class="t-line">The lights are still on.</p>
       <div class="t-cta"><button class="walk" id="walk" type="button">Walk in</button><span class="t-hint">or scroll</span></div>
     </div>
     <div class="subs" id="subs" aria-hidden="true"><p class="sl"></p><p class="sl"></p></div>
     <div class="hud" id="hud">
-      <p class="tc" id="tc" aria-hidden="true">02:14:00</p>
+      <p class="tc" id="tc" aria-hidden="true">03:38:00</p>
       <button class="hud-b" id="pause" type="button" hidden>Pause</button>
       <button class="hud-b" id="skip" type="button">Skip to the file</button>
     </div>

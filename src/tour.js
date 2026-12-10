@@ -129,7 +129,7 @@
       portrait = vw / vh < .9;
       K = Math.max(vw / 1440, vh / 900);
       P = portrait ? 700 : 900;
-      seat.style.translate = portrait ? '-300px 0' : '';   // the view is narrow on a phone: the seated desk sits further into the wall so it never stands between her and Patrick Jane
+      seat.style.translate = portrait ? '-300px 0' : '';   // the view is narrow on a phone: the seated desk sits further into the wall so it never stands between her and the sleeper
       HW = vw / (2 * K); HH = vh / (2 * K);
       // reads first, writes after: none of these depend on the variables set below, and writing first would make every read force a fresh layout
       top0 = sec.getBoundingClientRect().top + scrollY;
@@ -155,7 +155,7 @@
       [0.285, -700, 0, -3, 0, 0],          // the eye crosses the door plane here, dead centre of the doorway
       [0.31, -790, -10, -3, -3, 0],        // the camera is the walking agent: she keeps walking straight up the aisle,
       [0.34, -890, -25, -2, -3.6, 0.4],
-      [0.375, -1040, -60, -2, -6.5, 1.0],   // slows to a stop beside the couch and looks at Patrick Jane for his exchange,
+      [0.375, -1040, -60, -2, -6.5, 1.0],   // slows to a stop beside the couch and looks at the sleeper for his exchange,
       [0.415, -1085, -60, -2, -6.5, 1.0],  // she lingers, then eases away: speed and gaze return together, no snap
       [0.43, -1106, -59, -2, -6.2, 0.95],
       [0.445, -1171, -56, -2, -5.4, 0.8],
@@ -206,7 +206,7 @@
       const hold = sstep(.37, .385, p) * (1 - sstep(.415, .44, p));        // she stands still at the couch: no footfall sway
       const walk = sstep(.21, .27, p) * (1 - sstep(.74, .8, p)) * (1 - hold);
       const z = fz(p);
-      const couch = sstep(.33, .375, p) * (1 - sstep(.43, .52, p));   // 1 while she stands in front of Patrick Jane; on a phone the view is narrow, so it centres on him exactly
+      const couch = sstep(.33, .375, p) * (1 - sstep(.43, .52, p));   // 1 while she stands in front of the sleeper; on a phone the view is narrow, so it centres on him exactly
       // before anything happens the camera is a person standing in a corridor, not a tripod
       const T = performance.now() / 1000, id = reduceMotion ? 0 : 1 - sstep(0, .05, p);
       const x = (portrait ? lerp(fx(p) * 2, -440, couch) : fx(p)) + Math.sin(p * 83) * 3 * walk + Math.sin(T * .55) * 5 * id;
@@ -473,7 +473,7 @@
   addEventListener('scroll', () => {
     if (boot && !auto) { if (Math.abs(scrollY - bootY) > 1) scrollTo({ top: bootY, behavior: 'instant' }); return; }
     if (zooming) return;                                  // a zoom moves the scroll position on its own: it is put back by settleZoom(), not read as the reader's
-    if (isLocked(-1)) { scrollTo({ top: floorY(), behavior: 'instant' }); hint(); }   // the scrollbar, a momentum flick, find-in-page: back to where the walk had got to
+    if (isLocked(-1)) { scrollTo({ top: floorY(), behavior: 'instant' }); goBack(); }   // the scrollbar, a momentum flick, find-in-page: back to where the walk had got to
     readScroll(); if (cur !== target || jumped) kick();
   }, { passive: true });   // below the film nothing moves: do not redraw the scene for every scroll step
 
@@ -519,14 +519,27 @@
   skipBtn.before(act); act.append(pauseBtn, restartBtn, skipBtn);
   const note = document.createElement('div');
   note.className = 'oneway'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
-  note.innerHTML = '<span>Scrolling back is off in this room. Use the chapters to go back.</span><button type="button">\u21BA Start over</button>';
+  note.innerHTML = '<span>The walk begins here. Scroll on.</span><button type="button">\u21BA Start over</button>';
   document.body.appendChild(note);
   let noteT = 0;
-  function hint() {
+  function hint(msg) {
+    if (msg) note.firstChild.textContent = msg;
     note.classList.add('on'); clearTimeout(noteT);
     noteT = setTimeout(() => { if (!note.matches(':hover,:focus-within')) note.classList.remove('on'); else noteT = setTimeout(hint.off, 2500); }, 3200);
   }
   hint.off = () => note.classList.remove('on');
+  /* Scrolling back inside the film does not walk it backwards: it lands on the last chapter mark instead. Mid-chapter that is the mark the walk has just passed; standing on a
+     mark it is the one before. A short cool-down stops a trackpad's momentum from chaining several jumps. */
+  let backAt = 0;
+  function goBack() {
+    if (restarting || performance.now() - backAt < 1400) return;
+    if (target >= .95) { hint('To walk the film again, start the tour over.'); return; }   // past the film the only way back is Start over
+    let c = 0; CHAPTERS.forEach(([, at], i) => { if (target >= at - .002) c = i; });
+    const i = target > CHAPTERS[c][1] + .02 ? c : c - 1;
+    if (i < 0) { hint('The walk begins here. Scroll on.'); return; }
+    backAt = performance.now();
+    if (CHAPTERS[i][1] === 0) hardRestart(); else enter(CHAPTERS[i][1]).then(() => { backAt = performance.now(); });
+  }
   /* Start over is a fresh load of the page, from the top: nothing about the film is carried over, so nothing can be half drawn or left in an old state. The picture dips to dark
      first and the reload happens only once that dark has actually been painted, so the old scene never flashes and the new page opens already under its cover (the cover and the
      page background are dark from the very first paint, and the cover only lifts when the gate has been drawn). Input is held for the whole time. */
@@ -577,9 +590,9 @@
   const CHAPTERS = [['The gate', 0], ['The doorway', .285], ['Patrick Jane', .37], ['The record', .53], ['The board', .73]];
   const chap = document.createElement('nav');
   chap.className = 'chap'; chap.setAttribute('aria-label', 'Chapters of the walk');
-  chap.innerHTML = '<ol>' + CHAPTERS.map(([n], i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button></li>`).join('') + '</ol>';
+  chap.innerHTML = '<ol>' + CHAPTERS.map(([n], i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button></li>`).reverse().join('') + '</ol>';   // listed from the board down to the gate; the index in data-i stays the walk's own order
   $('#hud').appendChild(chap);
-  chapEls = [...chap.querySelectorAll('button')];
+  chapEls = [...chap.querySelectorAll('button')].sort((a, b) => a.dataset.i - b.dataset.i);   // chapEls[i] is chapter i whatever the order on screen
   chapEls.forEach((b, i) => b.addEventListener('click', () => { if (!restarting) { if (CHAPTERS[i][1] === 0) hardRestart(); else enter(CHAPTERS[i][1]); }; }));
   let chapT = 0;
   function chapUI() {
@@ -612,13 +625,13 @@
   addEventListener('wheel', bootHold, { passive: false });
   addEventListener('touchmove', bootHold, { passive: false });
   addEventListener('keydown', e => { if (boot && /^(Space|Arrow|Page|Home|End)/.test(e.code)) e.preventDefault(); });
-  addEventListener('wheel', e => { if (e.deltaY < 0 && !e.ctrlKey && isLocked(0)) { e.preventDefault(); hint(); } }, { passive: false });
+  addEventListener('wheel', e => { if (e.deltaY < 0 && !e.ctrlKey && isLocked(0)) { e.preventDefault(); goBack(); } }, { passive: false });
   let ty = 0;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', e => { if (e.touches[0].clientY - ty > 3 && isLocked(0) && e.cancelable) { e.preventDefault(); hint(); } }, { passive: false });
+  addEventListener('touchmove', e => { if (e.touches[0].clientY - ty > 3 && isLocked(0) && e.cancelable) { e.preventDefault(); goBack(); } }, { passive: false });
   addEventListener('keydown', e => {
     if (typing(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
-    if ((e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) && isLocked(0)) { e.preventDefault(); hint(); }
+    if ((e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) && isLocked(0)) { e.preventDefault(); goBack(); }
   });
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href="#top"]');

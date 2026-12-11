@@ -458,12 +458,16 @@
      pace it crawls. Here that stretch takes about 42% of the scrolling it would take at an even pace (the film runs 2.4 times as fast through it), easing into the normal
      pace by the door; everything after it keeps the pace it had. toP turns a scroll fraction into film progress, toT does the reverse. The Walk in button moves through
      scroll fractions at a steady rate, so it gets the same speed-up. */
-  const autoRate = p => 1 + 1.4 * (1 - sstep(.17, .27, p));
+  /* The stretch from the thread wall to the board (p about .62 to .93) covers 4 to 5 times less ground per unit of progress than the rest of the walk (the camera drifts about 400
+     of ~4700 units in it), so at an even pace it felt like wading. boardBoost makes the film run up to 1.8 times as fast through it, easing in and out so there is no step in the
+     pace. It is cheap to draw (the camera barely moves, nothing new comes into view), so the camera's speed limit is raised by the same factor there. */
+  const boardBoost = p => 1 + .8 * sstep(.6, .7, p) * (1 - sstep(.9, .95, p));
+  const autoRate = p => (1 + 1.4 * (1 - sstep(.17, .27, p))) * boardBoost(p);
   const AW = [0]; for (let i = 1; i <= 400; i++) AW[i] = AW[i - 1] + 1 / 400 / autoRate((i - .5) / 400);
   const awOf = p => { const x = clamp(p) * 400, i = Math.min(399, Math.floor(x)); return AW[i] + (AW[i + 1] - AW[i]) * (x - i); };
   const awInv = w => { let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (awOf(m) < w) lo = m; else hi = m; } return (lo + hi) / 2; };
   const toT = p => awOf(p) / AW[400], toP = t => t <= 0 ? 0 : t >= 1 ? 1 : awInv(t * AW[400]);
-  const AUTO_MS = 55400;                    // the "Walk in" button plays the whole film in about 55 seconds (the stretch before the door is quicker: see autoRate)
+  const AUTO_MS = 45000;                    // the "Walk in" button plays the whole film in about 45 seconds (the stretch before the door is quicker: see autoRate)
   const VMAX = .19;                         // progress per second: only a violent flick is held back
   const VBACK = .11;                        // walking back out of the film is slower still (a little over a screen of scrolling per second, so ordinary scrolling is untouched): the scenery behind the lens has to be drawn again, and a flick must not outrun it
   let target = 0, cur = 0, raf = 0, lastT = 0, maxP = 0, restartBtn = null, chapEls = null, chapAt = -1, restarting = false, zooming = false, stableT = 0, stablePage = false, auto = null, lastCur = 0, mv = false, mvT = 0, rew = false, rewT = 0;
@@ -531,7 +535,7 @@
         // Ease in and out like a dolly. The camera stays close behind the scroll position (a fraction of a second), so what is on screen always matches where the scrollbar is;
         // VMAX only holds back a violent flick. Past the end the camera is let go quickly so the cut to the page is not left hanging.
         const k = target > .999 ? 9 : 4.5, back = (now < slowUntil ? VBACK * slowK : VBACK) * (cur < .34 && cur > .06 ? .8 : 1),   // the gate and the first corridor are the heaviest to draw
-          v = target > .999 ? d * k : clamp(d * k, -back, VMAX);
+          v = target > .999 ? d * k : clamp(d * k, -back, VMAX * boardBoost(cur));
         cur += v * dt;
       }
       jumped = false;
@@ -808,17 +812,36 @@
   let ty = 0;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchmove', e => { if (e.touches[0].clientY - ty > 3 && isLocked(0) && e.cancelable) { e.preventDefault(); goBack(); } }, { passive: false });
+  /* Holding the down arrow walks at a steady KEYV of film progress per second (a little under the camera's own limit, so the camera keeps up and never lags behind the scrollbar),
+     faster through the board stretch like everything else there. A tap is still one clear step. */
+  const KEYV = .15;
+  let keyHeld = false, keyRaf = 0, keyT = 0, keyDelay = 0;
+  function stopKeyWalk() { clearTimeout(keyDelay); keyHeld = false; }
+  function keyWalk(now) {
+    keyRaf = 0;
+    if (!keyHeld) return;
+    if (boot || restarting || !inFilm()) { keyHeld = false; return; }
+    const dt = keyT ? Math.min(.05, (now - keyT) / 1000) : 0; keyT = now;
+    const p = toP(clamp((scrollY - top0) / L));
+    scrollTo({ top: top0 + toT(clamp(p + KEYV * boardBoost(p) * dt)) * L, behavior: 'instant' });
+    readScroll(); kick();
+    keyRaf = requestAnimationFrame(keyWalk);
+  }
   addEventListener('keydown', e => {
     if (typing(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) && isLocked(0)) { e.preventDefault(); if (!e.repeat) goBack(); return; }   // back: to the last chapter mark
     // forward: the down arrow walks in. A press is a clear step; holding it keeps walking at the camera's own pace (the browser's 40 px would be a crawl through a film this long)
     if (e.key === 'ArrowDown' && !e.shiftKey && !boot && !restarting && scrollY < top0 + L - 2) {
       e.preventDefault();
+      if (e.repeat) return;                                  // holding is handled by keyWalk, at a pace of its own: how fast the keyboard repeats must not decide how fast the film goes
       const t = clamp((scrollY - top0) / L);
-      scrollTo({ top: top0 + clamp(t + (e.repeat ? .006 : .04)) * L, behavior: 'instant' });
+      scrollTo({ top: top0 + clamp(t + .04) * L, behavior: 'instant' });
       readScroll(); kick();
+      clearTimeout(keyDelay); keyDelay = setTimeout(() => { keyHeld = true; keyT = 0; if (!keyRaf) keyRaf = requestAnimationFrame(keyWalk); }, 260);
     }
   });
+  addEventListener('keyup', e => { if (e.key === 'ArrowDown') stopKeyWalk(); });
+  addEventListener('blur', stopKeyWalk);
   const titleHint = $('.t-hint');   // the title says the keyboard works too
   if (titleHint && /scroll/i.test(titleHint.textContent)) titleHint.append(document.createTextNode(', or press \u2193'));
   document.addEventListener('click', e => {

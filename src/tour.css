@@ -10,7 +10,7 @@ html.has-tour:not(.tour-ready) {
 }
 
 .has-tour {
-  --tl: 1830;
+  --tl: 1310;
   --pin: 200vh;
   --pin: 200svh;
   --hold: 110vh;

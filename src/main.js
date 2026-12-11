@@ -409,8 +409,23 @@
   /* ------------------------------------------------------------ the sealed folder */
   const toast = $('#toast'); let toastT = 0;
   function say2(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 3600); }
-  $('#sealed').addEventListener('click', () => say2('Sealed. The key is small and red. Look closer.'));
-
+  // The key to Case 000 is the small red face at the very end of the thread, and a visitor who never scrolls that far would never know it was there. So the way to it is laid
+  // out in steps: the card itself says the key is small and red; each press on the card says a little more (where it hangs) and the third takes the visitor there;
+  // and once the footer has been in view for a moment the face says what it is (a handwritten note and a ring), until it has been opened.
+  const door = $('#door'), foot = $('.foot'); let hunt = 0, opened = false, seenT = 0;
+  const HINTS = ['Sealed. The key is small and red. Look closer.', 'It hangs where the thread ends: the very bottom of the file.'];
+  function showNote() { if (!opened) { foot.classList.add('hint-on'); door.classList.add('nudge'); } }
+  $('#sealed').addEventListener('click', () => {
+    if (hunt < HINTS.length) { say2(HINTS[hunt++]); return; }
+    say2('There. The small red face.');
+    door.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(showNote, reduce() ? 0 : 900);
+  });
+  door.addEventListener('click', () => { opened = true; foot.classList.remove('hint-on'); door.classList.remove('nudge'); });
+  new IntersectionObserver(es => es.forEach(e => {
+    clearTimeout(seenT);
+    if (e.isIntersecting && !opened) seenT = setTimeout(showNote, hunt ? 500 : 1800);   // someone already hunting for it gets the answer sooner
+  }), { threshold: .6 }).observe(foot);
   /* ------------------------------------------------------------ toolkit filter */
   const kit = $('#kit');
   $$('#kitPick button').forEach(b => b.addEventListener('click', () => {
@@ -709,13 +724,49 @@ $('#coldForget').addEventListener('click', () => {
 });
 
 const dlg = $('#c0');
+/* The print: a fingerprint drawn from what this browser reports. Same browser, same print;
+   nothing is sent anywhere. Strings in, numbers out, seeded noise shapes the ridges. */
+const NS = 'http://www.w3.org/2000/svg';
+function printFacts() {
+  const n = navigator, s = screen, tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
+  return [n.userAgent, n.platform, (n.languages || [n.language]).join(','), tz, n.hardwareConcurrency, s.width + 'x' + s.height, s.colorDepth, devicePixelRatio, n.maxTouchPoints, new Date().getTimezoneOffset()].filter(v => v !== undefined && v !== '');
+}
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function drawPrint() {
+  const facts = printFacts(), seed = hash(facts.join('|')), r = rng(seed);
+  const rings = $('#c0rings'), min = $('#c0min'); rings.replaceChildren(); min.replaceChildren();
+  const sx = .78 + r() * .3, sy = 1.02 + r() * .3, twist = (r() - .5) * .5, drift = (r() - .35) * 2.6, lean = (r() - .5) * 2.4;
+  const waves = [1, 2, 3, 5].map(j => ({ j, a: .25 + r() * .55, p: r() * 6.283 }));
+  const cx = 60 + (r() - .5) * 10, cy = 74 + (r() - .5) * 12, R = 24, gap = 3.9, N = 64, cores = [];
+  for (let k = 1; k <= R; k++) {
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * 6.2832 + k * twist * .08;
+      let d = 0; for (const w of waves) d += w.a * Math.sin(w.j * a + w.p + k * twist) * Math.min(1, k / 7);
+      const rad = k * gap + d * 1.6;
+      pts.push([cx + rad * sx * Math.cos(a) + lean * k * .35, cy + rad * sy * Math.sin(a) - drift * k * .5 + (Math.sin(a) < 0 ? 0 : k * .12)]);
+    }
+    if (k === 3 || k === 9 || k === 15) { const p = pts[Math.floor(r() * N)]; if (((p[0] - 60) / 44) ** 2 + ((p[1] - 75) / 58) ** 2 < 1) cores.push(p); }
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    let d = ''; const m0 = mid(pts[N - 1], pts[0]); d = `M${m0[0].toFixed(1)} ${m0[1].toFixed(1)}`;
+    for (let i = 0; i < N; i++) { const c = pts[i], e = mid(c, pts[(i + 1) % N]); d += `Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`; }
+    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d + 'Z'); path.setAttribute('pathLength', '1'); path.style.setProperty('--i', k);
+    rings.append(path);
+  }
+  cores.forEach((p, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p[0].toFixed(1)); c.setAttribute('cy', p[1].toFixed(1)); c.setAttribute('r', 4.2); c.style.setProperty('--m', i); min.append(c); });
+  $('#c0no').textContent = '000-' + seed.toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  $('#c0why').textContent = `Drawn from ${facts.length} things your browser told me. Yours alone.`;
+  const f = $('#c0print'); f.classList.remove('go'); void f.getBoundingClientRect(); f.classList.add('go');
+}
 function openC0() {
   if (dlg.open) return;
   const { obs, ded } = coldRead();
-  $('#c0obs').replaceChildren(...obs.map(o => { const li = document.createElement('li'); li.textContent = o.t; return li; }));
-  $('#c0ded').replaceChildren(...ded.map(d => { const p = document.createElement('p'); p.textContent = d.t; return p; }));
+  $('#c0obs').replaceChildren(...obs.slice(0, 3).map(o => { const li = document.createElement('li'); li.textContent = o.t; return li; }));
+  $('#c0ded').replaceChildren(...ded.slice(0, 2).map(d => { const p = document.createElement('p'); p.textContent = d.t; return p; }));
   document.body.style.overflow = 'hidden';
   dlg.showModal();
+  drawPrint();
 }
 dlg.addEventListener('close', () => { document.body.style.overflow = ''; if (location.hash === '#case-000') history.replaceState(null, '', location.pathname + location.search); });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
@@ -772,6 +823,12 @@ const H = CFG.handles || {};
 const okHandle = v => typeof v === 'string' && /^[\w.-]{1,40}$/.test(v) && !/^YOUR_/i.test(v);
 const PROFILE = { lc: ['leetcode', 'https://leetcode.com/u/'], cf: ['codeforces', 'https://codeforces.com/profile/'], cc: ['codechef', 'https://www.codechef.com/users/'] };
 $$('[data-h]').forEach(a => { const [k, base] = PROFILE[a.dataset.h] || []; if (k && okHandle(H[k])) a.href = base + encodeURIComponent(H[k]); });
+// Links that leave the page open in a new tab (build.py does this for the markup; this covers anything set here, such as the profile links just above).
+$$('a[href]').forEach(a => {
+  if (a.target || !/^https?:$/.test(a.protocol) || a.origin === location.origin && !/\.(pdf|docx?|rtf|txt)$/i.test(a.pathname)) return;
+  a.target = '_blank'; a.rel = 'noopener noreferrer';
+  if (!a.dataset.nt) { a.dataset.nt = '1'; if (!a.hasAttribute('aria-label')) { const s = document.createElement('span'); s.className = 'vh'; s.textContent = ' (opens in a new tab)'; a.append(s); } }
+});
 
 const fmtN = n => Number(n).toLocaleString('en-US');
 const cap1 = w => w ? w[0].toUpperCase() + w.slice(1) : w;

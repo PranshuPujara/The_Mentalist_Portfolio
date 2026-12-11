@@ -22,6 +22,10 @@ Three typefaces are embedded in the page as web-format (WOFF2) copies, each unde
 
 Full texts: [openfontlicense.org](https://openfontlicense.org) and [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0). The original families are available from [Google Fonts](https://fonts.google.com). If you replace or modify a font, follow its licence; the OFL, for example, reserves the font's name.
 
+## The sound of the tour
+
+`src/rain-thunder.mp3` is the recording that loops under the tour when the visitor turns sound on. It was supplied by the site's author (rain and thunder, raised in level and re-encoded to keep it small). It is not covered by the MIT licence: confirm the licence of the original recording before you publish, check the licence of every recording you use in a fork, and keep the file small (under about 700 KB), since it is downloaded when a visitor turns the sound on.
+
 ## *The Mentalist*
 
 The mood of this project is inspired by the television series *The Mentalist*. It is an unofficial fan homage, not affiliated with or endorsed by the show's creators or rights holders. It contains no footage, artwork, quotations, character names or likenesses from the series, and every figure in the film is an original, faceless drawing. Forks should keep to that: please do not add the show's characters, names or imagery.

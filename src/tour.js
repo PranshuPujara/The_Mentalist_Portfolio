@@ -18,12 +18,93 @@
     root.classList.remove('has-tour', 'tour-on');
   }
 
+  /* ================================================================ the sound of the room
+     One recording, in a loop: rain and thunder (src/rain-thunder.mp3, copied next to index.html and fetched the first time sound is turned on).
+     Nothing else is played or synthesised. Two things are done to the recording so that it behaves as a bed:
+     - it is looped without a seam: each pass plays from just after its start to just before its end, and the next pass is faded in over the last 3 s of the one before;
+     - it fades out as the page takes the frame, so the case file itself is quiet.
+     It starts only when the visitor asks for it (the Sound button, Walk in or M); the choice is remembered; it is muted while the tab is hidden.
+     createRoomSound(ctx?, bed?) returns null where Web Audio is missing. `ctx` lets a test render the same graph offline (`bed` is then the decoded recording). */
+  function createRoomSound(ctxIn, bedIn) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ctxIn && !AC) return null;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    const LEVEL = .3;                                      // the recording is mastered loud (about -19 dBFS); this brings it to a bed under the picture
+    const IN = .3, OUT = .6, X = 3;                        // loop from 0.3 s to 0.6 s before the end (the file starts and ends in silence), crossfading over 3 s
+    let ctx = ctxIn || null, ready = false, on = false, hidden = false, buf = bedIn || null, loading = null;
+    let master, fade, nextAt = 0, voices = [], timer = 0, end = 1;
+
+    async function load() {
+      if (buf) return buf;
+      if (!loading) loading = (async () => {
+        let url = 'rain-thunder.mp3'; try { url = JSON.parse(document.getElementById('cfg').textContent).ambienceUrl || url; } catch (_) { }
+        const res = await fetch(url);                      // fetched once, only now: a visitor who never turns sound on never downloads it
+        if (!res.ok) throw new Error('sound ' + res.status);
+        buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        return buf;
+      })().catch(() => null);
+      return loading;
+    }
+    function build() {
+      master = ctx.createGain(); master.gain.value = 0;
+      fade = ctx.createGain(); fade.gain.value = 1;
+      master.connect(fade); fade.connect(ctx.destination);
+      ready = true;
+    }
+    function pass(t, first) {                              // one pass of the recording, faded in over the end of the one before it
+      const d = buf.duration - IN - OUT, s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buf; s.connect(g); g.connect(master);
+      const x = first ? .8 : X, up = new Float32Array(32), down = new Float32Array(32);
+      for (let i = 0; i < 32; i++) { up[i] = Math.sin(i / 31 * Math.PI / 2); down[i] = Math.cos(i / 31 * Math.PI / 2); }   // equal-power: the two passes are not the same sound
+      g.gain.setValueCurveAtTime(up, t, x); g.gain.setValueCurveAtTime(down, t + d - X, X);
+      s.start(t, IN, d); const v = { s, g }; voices.push(v);
+      s.onended = () => { voices = voices.filter(o => o !== v); };
+    }
+    function run() {                                       // lay down the next pass a little before it is due
+      if (!buf || !on) return;
+      const d = buf.duration - IN - OUT, now = ctx.currentTime;
+      if (!nextAt) { nextAt = now + .05; pass(nextAt, true); nextAt += d - X; }
+      while (nextAt < now + 4) { pass(nextAt, false); nextAt += d - X; }
+    }
+    function kill(now) {
+      for (const v of voices) { try { v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0, now, .1); v.s.stop(now + .6); } catch (_) { } }
+      voices = []; nextAt = 0;
+    }
+    const level = () => { if (ready) master.gain.setTargetAtTime(on && !hidden ? LEVEL : 0, ctx.currentTime, .4); };
+
+    return {
+      get running() { return on; },
+      async start() {
+        if (!ctx) ctx = new AC({ latencyHint: 'playback' });
+        if (!ready) build();
+        if (!ctxIn) { try { await ctx.resume(); } catch (_) { } }
+        on = true; level();
+        if (!(await load())) { on = false; level(); return; }    // no recording (offline, blocked): the button then says Sound off rather than pretending
+        if (!on) return;                                         // turned off again while it was loading
+        run(); clearInterval(timer); if (!ctxIn) timer = setInterval(run, 500);
+      },
+      stop() {
+        on = false; clearInterval(timer);
+        if (ready) { level(); kill(ctx.currentTime); setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend().catch(() => { }); }, 900); }
+      },
+      schedule: run,
+      at(p) { end = 1 - sstep(.9, .985, p); if (ready) fade.gain.setTargetAtTime(end, ctx.currentTime, .25); },
+      hide(h) {
+        hidden = h; level();
+        if (!ready || !on) return;
+        if (h) setTimeout(() => { if (hidden && on) ctx.suspend().catch(() => { }); }, 600); else ctx.resume().catch(() => { });
+      },
+    };
+  }
+
   function init() {
     const sec = $('#tour'), stage = $('#stage'), vp = $('#vp'), world = $('#world');
     const rigs = [...stage.querySelectorAll('.rig')], worlds = [...stage.querySelectorAll('.world')];
     const hero = $('.hero'), heroInner = $('#heroInner'), sheet = $('.sheet');
     const bloom = $('#bloom'), title = $('#title'), tc = $('#tc'), subEls = [...stage.querySelectorAll('.sl')];
     const walkBtn = $('#walk'), skipBtn = $('#skip'), pauseBtn = $('#pause');
+    let snd = null;   // the room's sound (see createRoomSound); it is told where the camera is at the end of every render
     /* "Start over" reloads the page. The flag that says so is kept in two places (sessionStorage is not always available inside an embedded frame; the history entry's state is), and
        until the first frame has been shown the page is held at the very top: leftover scroll momentum from the walk, or a scroll position the browser restores late, must not be
        able to carry the new walk past the title. */
@@ -368,6 +449,8 @@
       for (const a of hero.getAnimations({ subtree: true })) { try { a.currentTime = 0; } catch (_) { } }
     }
     root.classList.toggle('tour-on', p < .95);
+    if (snd) snd.at(p);
+    boardState(p);
   }
 
   /* ---------- scroll drives time; a little inertia so it feels filmed, not scrubbed ---------- */
@@ -470,7 +553,18 @@
     if (cur !== target || (auto && !auto.paused)) raf = requestAnimationFrame(frame); else lastT = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  // Tab into anything inside the pinned stage (the HUD buttons, the board's links) makes the browser "reveal" it by the stage's un-stuck box, which is the top of the page:
+  // the scroll lands on 0 and the film reads that as the reader going back. The scroll position from the key press is held for a moment and put back instead.
+  let keyY = scrollY, holdY = null, holdT = 0;
+  const noteY = () => { keyY = scrollY; };
+  addEventListener('keydown', noteY, true); addEventListener('pointerdown', noteY, true);
+  addEventListener('focusin', e => {
+    if (!stage.contains(e.target) || boot) return;
+    holdY = keyY; clearTimeout(holdT); holdT = setTimeout(() => { holdY = null; }, 160);
+    if (Math.abs(scrollY - holdY) > 1) scrollTo({ top: holdY, behavior: 'instant' });
+  }, true);
   addEventListener('scroll', () => {
+    if (holdY !== null) { if (Math.abs(scrollY - holdY) > 1) scrollTo({ top: holdY, behavior: 'instant' }); return; }
     if (boot && !auto) { if (Math.abs(scrollY - bootY) > 1) scrollTo({ top: bootY, behavior: 'instant' }); return; }
     if (zooming) return;                                  // a zoom moves the scroll position on its own: it is put back by settleZoom(), not read as the reader's
     if (isLocked(-1)) { scrollTo({ top: floorY(), behavior: 'instant' }); goBack(); }   // the scrollbar, a momentum flick, find-in-page: back to where the walk had got to
@@ -517,6 +611,91 @@
   skipBtn.innerHTML = '<span>Skip to the file</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l5 5-5 5M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   skipBtn.title = 'Jump straight to the case file';
   skipBtn.before(act); act.append(pauseBtn, restartBtn, skipBtn);
+
+  /* ---------- the cards on the board ----------
+     Once the threads are up (p about .78 to .93) the cards on the board are links: hover or focus lifts one and circles it in red marker, a label says where it goes, and a click
+     (or Enter) leaves the film for that case in the case file. Before that they are just paper: nothing to click on a board that is still being drawn. */
+  const bcards = [...board.querySelectorAll('.bcard')], btip = document.createElement('div'), bkeys = document.createElement('div');
+  btip.className = 'btip'; btip.setAttribute('aria-hidden', 'true'); btip.innerHTML = '<span></span><small>Open it in the case file</small>'; stage.append(btip);
+  // The keyboard gets real links of its own, visually hidden inside the viewport. (A focusable element inside the 3D scene would make the browser scroll "to" it by its
+  // untransformed box, which on a camera-driven film is somewhere else entirely and knocked the film off its place.)
+  bkeys.className = 'bkeys'; bkeys.hidden = true; bkeys.setAttribute('aria-label', 'Cases pinned to the board');
+  let boardLive = false;
+  function openAt(hash) {
+    auto = null; ui(); boot = false;
+    scrollTo({ top: top0 + L, behavior: 'instant' }); readScroll(); cur = target; render(cur); kick();
+    const el = $(hash);
+    if (!el) return;
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      const h = el.querySelector('h2,h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    });
+  }
+  const tipAt = c => {                                   // the label sits just above the card (below it where there is no room), never on top of what the card says
+    btip.firstChild.textContent = c.dataset.label;
+    const r = stage.getBoundingClientRect(), cr = c.getBoundingClientRect(), w = btip.offsetWidth || 220, h = btip.offsetHeight || 44;
+    let y = cr.top - r.top - h - 14; if (y < 8) y = cr.bottom - r.top + 14;
+    btip.style.setProperty('--bx', clamp(cr.left - r.left + cr.width / 2 - w / 2, 8, r.width - w - 8).toFixed(0) + 'px');
+    btip.style.setProperty('--by', clamp(y, 8, r.height - h - 8).toFixed(0) + 'px');
+    btip.classList.add('on');
+  };
+  for (const c of bcards) {
+    c.removeAttribute('tabindex'); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('role'); c.removeAttribute('aria-label');
+    const a = document.createElement('a');
+    a.href = c.dataset.go; a.textContent = c.dataset.label;
+    a.addEventListener('focus', () => { c.classList.add('on'); tipAt(c); });
+    a.addEventListener('blur', () => { c.classList.remove('on'); btip.classList.remove('on'); });
+    a.addEventListener('click', e => { e.preventDefault(); openAt(c.dataset.go); });
+    bkeys.append(a);
+    c.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') tipAt(c); });
+    c.addEventListener('pointerleave', () => btip.classList.remove('on'));
+    c.addEventListener('click', () => openAt(c.dataset.go));
+  }
+  stage.append(bkeys);
+  function boardState(p) {
+    const live = p > .78 && p < .93;
+    if (live === boardLive) return;
+    boardLive = live; stage.dataset.board = live ? '1' : '0'; bkeys.hidden = !live;
+    if (!live) { btip.classList.remove('on'); for (const c of bcards) c.classList.remove('on'); }
+  }
+
+  /* ---------- the sound button ----------
+     Sound never starts by itself: a browser would not allow it, and a stranger's speakers are not ours to use. It starts when the visitor presses Walk in or the Sound button (or
+     presses M), and the choice is kept, so a returning visitor who left it on has it back at their first click, key press or tap. It is muted while the tab is hidden, and the film fades it out as the page takes the frame. */
+  snd = createRoomSound();
+  if (snd) {
+    const KEY = 'pj-sound'; let pref = null;
+    try { pref = localStorage.getItem(KEY); } catch (_) { }
+    const sb = document.createElement('button');
+    sb.type = 'button'; sb.className = 'hud-b'; sb.id = 'sound'; sb.setAttribute('aria-pressed', 'false');
+    sb.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><g class="w" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10.3 5.8a3.1 3.1 0 0 1 0 4.4"/><path d="M12 4.1a5.5 5.5 0 0 1 0 7.8"/></g><path class="x" d="M10.2 6l4 4M14.2 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span></span>';
+    act.insertBefore(sb, act.firstChild);
+    const paint = () => {
+      const run = snd.running;
+      sb.setAttribute('aria-pressed', run ? 'true' : 'false');
+      sb.lastChild.textContent = run ? 'Sound on' : pref === null ? 'Turn sound on' : 'Sound off';
+      sb.title = run ? 'Turn the sound of the room off (M)' : 'Turn the sound of the room on (M)';
+    };
+    const save = on => { pref = on ? 'on' : 'off'; try { localStorage.setItem(KEY, pref); } catch (_) { } };
+    async function setSound(on, remember) {
+      if (remember) save(on);
+      if (on) { try { await snd.start(); } catch (_) { } } else snd.stop();
+      paint();
+    }
+    sb.addEventListener('click', () => setSound(!snd.running, true));
+    walkBtn.addEventListener('click', () => { if (pref !== 'off' && !snd.running) setSound(true, true); });   // Walk in is a clear yes to the room, unless the visitor has said no before
+    const unlock = e => {                                                                                     // a returning visitor who left it on: the first gesture brings it back
+      if (pref !== 'on' || snd.running || (e.target && e.target.closest && e.target.closest('#sound'))) return;
+      if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return;
+      setSound(true, false);
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, unlock, { capture: true, passive: true }));
+    addEventListener('keydown', e => {
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { e.preventDefault(); setSound(!snd.running, true); }
+    });
+    document.addEventListener('visibilitychange', () => snd.hide(document.hidden));
+    paint();
+  }
   const note = document.createElement('div');
   note.className = 'oneway'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
   note.innerHTML = '<span>The walk begins here. Scroll on.</span><button type="button">\u21BA Start over</button>';
@@ -631,8 +810,17 @@
   addEventListener('touchmove', e => { if (e.touches[0].clientY - ty > 3 && isLocked(0) && e.cancelable) { e.preventDefault(); goBack(); } }, { passive: false });
   addEventListener('keydown', e => {
     if (typing(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
-    if ((e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) && isLocked(0)) { e.preventDefault(); goBack(); }
+    if ((e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) && isLocked(0)) { e.preventDefault(); if (!e.repeat) goBack(); return; }   // back: to the last chapter mark
+    // forward: the down arrow walks in. A press is a clear step; holding it keeps walking at the camera's own pace (the browser's 40 px would be a crawl through a film this long)
+    if (e.key === 'ArrowDown' && !e.shiftKey && !boot && !restarting && scrollY < top0 + L - 2) {
+      e.preventDefault();
+      const t = clamp((scrollY - top0) / L);
+      scrollTo({ top: top0 + clamp(t + (e.repeat ? .006 : .04)) * L, behavior: 'instant' });
+      readScroll(); kick();
+    }
   });
+  const titleHint = $('.t-hint');   // the title says the keyboard works too
+  if (titleHint && /scroll/i.test(titleHint.textContent)) titleHint.append(document.createTextNode(', or press \u2193'));
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href="#top"]');
     if (a) { e.preventDefault(); e.stopImmediatePropagation(); restart(); }

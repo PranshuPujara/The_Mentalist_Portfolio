@@ -2,6 +2,7 @@
 
 Run them all with:  python3 -m unittest discover -s tests -v
 """
+import base64
 import json
 import os
 import re
@@ -86,6 +87,68 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
         self.assertEqual(stats.get("schema"), 1)
         self.assertIn("codeforces", stats)
         self.assertIn("leetcode", stats)
+
+    def test_links_that_leave_the_page_open_in_a_new_tab(self):
+        """A visitor who follows a case, a profile or a live demo must still have the portfolio waiting. Web addresses and the resume open in a new tab (noopener,
+        and said aloud to screen readers); in-page links and mailto: stay where they are."""
+        with tempfile.TemporaryDirectory() as out:
+            res = subprocess.run([sys.executable, os.path.join(ROOT, "build.py"), "--out", out], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, f"build.py failed: {res.stderr}")
+            with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
+                html = f.read()
+        body = re.sub(r"<script\b.*?</script>", "", html[html.index("<body"):], flags=re.S)
+        anchors = re.findall(r"<a\b([^>]*)>(.*?)</a>", body, re.S)
+        self.assertTrue(anchors)
+        outbound = 0
+        for attrs, inner in anchors:
+            href = re.search(r'href="([^"]*)"', attrs).group(1)
+            if href.startswith(("#", "mailto:", "tel:")):
+                self.assertNotIn("target=", attrs, f"{href} should stay in this tab")
+                continue
+            outbound += 1
+            self.assertIn('target="_blank"', attrs, f"{href} should open in a new tab")
+            self.assertIn("noopener", attrs, f"{href} needs rel=noopener")
+            self.assertTrue("opens in a new tab" in attrs or "opens in a new tab" in inner, f"{href} should say it opens in a new tab")
+        self.assertGreater(outbound, 5)
+
+    def test_tour_recording_ships_next_to_the_page_and_stays_small(self):
+        """The tour's sound bed is a recording served beside index.html and fetched only when sound is turned on: it must be built into the output, be an MP3, be
+        small, and be named in the page's config."""
+        with tempfile.TemporaryDirectory() as out:
+            res = build_to(out)
+            self.assertEqual(res.returncode, 0, f"build.py failed: {res.stderr}")
+            html = read_page(out)
+            path = os.path.join(out, "rain-thunder.mp3")
+            self.assertTrue(os.path.exists(path), "rain-thunder.mp3 was not written next to index.html")
+            with open(path, "rb") as f:
+                raw = f.read()
+        self.assertIn('"ambienceUrl": "rain-thunder.mp3"', html)
+        self.assertTrue(raw[:3] == b"ID3" or (raw[0] == 0xFF and raw[1] & 0xE0 == 0xE0), "the recording does not look like an MP3")
+        self.assertLess(len(raw), 720 * 1024, "the recording is too big to download when sound is turned on")
+
+    def test_case_000_opens_with_tiger_tiger_and_a_print(self):
+        """The Case 000 sheet starts with the line 'tiger tiger!' (before the title) and carries the generated fingerprint."""
+        with tempfile.TemporaryDirectory() as out:
+            res = build_to(out)
+            self.assertEqual(res.returncode, 0, f"build.py failed: {res.stderr}")
+            html = read_page(out)
+        sheet = html[html.index('class="c0-sheet'):]
+        self.assertLess(sheet.index("tiger tiger!"), sheet.index('id="c0t"'))
+        self.assertIn('id="c0print"', sheet)
+        self.assertIn('id="c0rings"', sheet)
+
+    def test_case_000_can_be_found(self):
+        """Case 000 is opened by a small red face at the very end of the thread, so the way to it is laid out: the sealed card says the key is small and red, pressing it
+        says where, and the footer has a note for the face (shown only once the footer has been in view)."""
+        with tempfile.TemporaryDirectory() as out:
+            res = build_to(out)
+            self.assertEqual(res.returncode, 0, f"build.py failed: {res.stderr}")
+            html = read_page(out)
+        self.assertIn("The key is small and red.", html)
+        self.assertIn('class="door-note', html)
+        self.assertIn("The key is small and red. Look closer.", html)
+        self.assertIn("the very bottom of the file", html)
+        self.assertIn('id="door"', html)
 
     def test_example_contains_no_author_text(self):
         ex_profile = os.path.join(ROOT, "examples", "sheldon", "profile.json")

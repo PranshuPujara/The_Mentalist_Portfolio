@@ -900,6 +900,101 @@ html.has-tour:not(.tour-ready) {
   opacity: var(--bo, 1)
 }
 
+/* the cards on the board are links once the threads are up: lift, and circle the one under the pointer in red marker, as a detective would */
+.stage .rig,
+.stage .cam {
+  pointer-events: none
+}
+
+/* the camera's own layers must not swallow the pointer: only the board's cards ask for it */
+#board .bcard {
+  pointer-events: none;
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .28s var(--ease)
+}
+
+.stage[data-board="1"] #board .bcard {
+  pointer-events: auto
+}
+
+#board .bcard .hl {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset .42s var(--ease), opacity .2s
+}
+
+#board .bcard:hover,
+#board .bcard.on {
+  transform: translateY(-7px) scale(1.035)
+}
+
+#board .bcard:hover .hl,
+#board .bcard.on .hl {
+  stroke-dashoffset: 0;
+  opacity: .95
+}
+
+#board .bcard:active {
+  transform: translateY(-3px) scale(1.02)
+}
+
+.bkeys {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+.bkeys a:focus {
+  outline: none
+}
+
+.btip {
+  position: absolute;
+  z-index: 7;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--bx, 0), var(--by, 0));
+  transition: opacity .18s;
+  max-width: min(320px, 80vw);
+  padding: 9px 12px 10px;
+  background: rgba(10, 6, 4, .88);
+  border: 1px solid rgba(201, 168, 90, .6);
+  border-radius: 2px;
+  color: #F1E6CF;
+  font: 13px/1.3 var(--type)
+}
+
+.btip.on {
+  opacity: 1
+}
+
+.btip small {
+  display: block;
+  margin-top: 3px;
+  color: var(--goldl);
+  font-size: 11px
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  #board .bcard,
+  #board .bcard .hl,
+  .btip {
+    transition: none
+  }
+}
+
 /* screen effects */
 .fx {
   position: absolute;
@@ -1099,6 +1194,22 @@ html.has-tour:not(.tour-ready) {
 .hud-b:focus-visible {
   outline: 2px solid var(--goldl);
   outline-offset: 3px
+}
+
+#sound .x {
+  display: none
+}
+
+#sound[aria-pressed="false"] .x {
+  display: inline
+}
+
+#sound[aria-pressed="false"] .w {
+  display: none
+}
+
+#sound[aria-pressed="true"] {
+  border-color: rgba(201, 168, 90, .7)
 }
 
 .hud-b[hidden] {

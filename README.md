@@ -117,7 +117,7 @@ If you are the kind of person who reads the source before forking, this is the s
 
 | | |
 |---|---|
-| **Shape** | `profile.json` → `validate.py` → `build.py` → one static `dist/index.html` (about 750 KB: fonts, images and scripts inlined). |
+| **Shape** | `profile.json` → `validate.py` → `build.py` → one static `dist/index.html` (about 900 KB: fonts, images and scripts inlined) with a 630 KB rain-and-thunder recording next to it that is only fetched if a visitor turns the sound on. |
 | **Dependencies** | None. Python 3.8+ standard library at build time (tested on 3.11, 3.12 and 3.13); no packages, no bundler, no framework at run time. |
 | **Deterministic** | The same profile builds to a byte-identical file, on all three tested Python versions. |
 | **Content contract** | `profile.schema.json` for editor autocomplete, plus a validator with plain-English errors. `--strict` also fails on leftover `YOUR_*` placeholders and leftover sample text; the deploy workflow uses it. |

@@ -622,7 +622,15 @@ def board():
     s += '<path d="M14 700H1186" stroke="#000" opacity=".08"/><rect x="380" y="738" width="440" height="14" rx="4" fill="#7d868b"/>'
     s += '<rect x="400" y="730" width="60" height="9" rx="3" fill="#b5242c"/><rect x="480" y="731" width="52" height="8" rx="3" fill="#1f3f86"/><rect x="552" y="731" width="52" height="8" rx="3" fill="#111"/>'
 
-    def card(x, y, w, h, rot, inner, tape=True):
+    def card(x, y, w, h, rot, inner, tape=True, go=None, label=None):
+        """A pinned card. With `go` (a #hash on the page) it is also a link: it lifts and is circled in red marker on hover or focus, and clicking it opens that part of the case file."""
+        t = _card(x, y, w, h, rot, inner, tape)
+        if not go:
+            return t
+        hl = f'<rect class="hl" x="{x-9}" y="{y-9}" width="{w+18}" height="{h+18}" rx="10" pathLength="1" fill="none" stroke="#b5242c" stroke-width="3.6" stroke-linecap="round" transform="rotate({rot} {n(x+w/2)} {n(y+h/2)})"/>'
+        return f'<g class="bcard" data-go="{go}" data-label="{xesc(label)}">{hl}{t}</g>'
+
+    def _card(x, y, w, h, rot, inner, tape=True):
         t = f'<g transform="rotate({rot} {n(x+w/2)} {n(y+h/2)})"><rect x="{x+3}" y="{y+6}" width="{w}" height="{h}" fill="#000" opacity=".2"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#tp-paper)" stroke="#b9a275" stroke-width="1.4"/>'
         t += inner
         if tape:
@@ -666,22 +674,22 @@ def board():
     # --- case 001
     inner = "".join(f'<rect x="{80+(i%6)*36}" y="{104+(i//6)*30}" width="28" height="22" fill="{["#7a1f2b","#c9a85a","#46586b","#2f6f6b"][(i*5+i//6)%4]}" opacity="{.45+.1*(i%5)}"/>' for i in range(18))
     inner += typed(70, 84, "Case 001", 13, "#7a1f2b") + f'<text x="70" y="212" font-family="PJ Serif" font-size="{M.fit(cases[0]["title"], "serif", 30, 250):g}" fill="#2a2420">{xesc(cases[0]["title"])}</text>' + (typed(70, 228, xesc(line(cases[0])), M.fit(line(cases[0]), "type", 11.5, 240), "#5e4033") if line(cases[0]) else "")
-    s += card(60, 60, 260, 190, -3, inner)
+    s += card(60, 60, 260, 190, -3, inner, go="#case-001", label=f"Case 001: {cases[0]['title']}")
     # --- case 002
     inner = typed(90, 460, "Case 002", 13, "#7a1f2b") + '<path d="M96 480V610H300" fill="none" stroke="#2a2420" stroke-width="2"/><path d="M198 480V610M96 545H300" stroke="#2a2420" stroke-width="1" stroke-dasharray="4 4"/>'
     inner += "".join(f'<circle cx="{x}" cy="{y}" r="{r_}" fill="{c}" opacity=".78"/>' for x, y, r_, c in [(250, 510, 16, "#2f6f6b"), (150, 520, 11, "#c9a85a"), (140, 585, 9, "#7a1f2b"), (252, 584, 13, "#46586b"), (214, 560, 7, "#2f6f6b")])
     inner += f'<text x="90" y="{626 if line(cases[1]) else 640}" font-family="PJ Serif" font-size="{M.fit(cases[1]["title"], "serif", 25, 250):g}" fill="#2a2420">{xesc(cases[1]["title"])}</text>' + (typed(90, 642, xesc(line(cases[1])), M.fit(line(cases[1]), "type", 11.5, 240), "#5e4033") if line(cases[1]) else "")
-    s += card(70, 430, 260, 220, 2, inner)
+    s += card(70, 430, 260, 220, 2, inner, go="#case-002", label=f"Case 002: {cases[1]['title']}")
     # --- case 003
     inner = typed(900, 430, "Case 003", 13, "#7a1f2b") + '<path d="M890 560Q960 470 1020 520T1110 470" fill="none" stroke="#46586b" stroke-width="9" stroke-linecap="round"/><path d="M890 560Q960 470 1020 520T1110 470" fill="none" stroke="#f1e6cf" stroke-width="2" stroke-dasharray="10 9"/>'
     inner += '<circle cx="1020" cy="520" r="9" fill="#b01e2f"/><circle cx="1020" cy="520" r="20" fill="none" stroke="#b01e2f" stroke-width="2" opacity=".6"/>'
     inner += f'<text x="890" y="598" font-family="PJ Serif" font-size="{M.fit(cases[2]["title"], "serif", 34, 240):g}" fill="#2a2420">{xesc(cases[2]["title"])}</text>' + (typed(890, 614, xesc(line(cases[2])), M.fit(line(cases[2]), "type", 11.5, 230), "#5e4033") if line(cases[2]) else "")
-    s += card(870, 400, 250, 220, -2, inner)
+    s += card(870, 400, 250, 220, -2, inner, go="#case-003", label=f"Case 003: {cases[2]['title']}")
     # --- evidence slips
     def slip(x, y, w, h, rot, l1, l2, big):
         i = typed(x + 14, y + 22, xesc(l1), M.fit(l1, "type", 12, w - 28), "#7a1f2b")
         i += f'<text x="{x+14}" y="{y+h-14}" font-family="PJ Type" font-size="{M.fit(l2, "type", big, w - 28):g}" fill="#2a2420">{xesc(l2)}</text>'
-        return card(x, y, w, h, rot, i)
+        return card(x, y, w, h, rot, i, go="#evidence", label=f"Evidence: {l1}")
     # four fixed places on the board, pinned in the order they appear in profile.json
     for (x, y, w, h, rot, big), sl in zip([(880, 66, 240, 84, 2.5, 30), (400, 46, 250, 70, -1.5, 22), (690, 56, 160, 70, 2, 15), (90, 292, 210, 74, 1.8, 24)],
                                           PF["tour"]["slips"]):

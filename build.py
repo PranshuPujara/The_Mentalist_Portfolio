@@ -69,6 +69,7 @@ def config(P):
     return {
         "handles": {k: P["handles"].get(k, "") for k in ("codeforces", "leetcode", "codechef")},
         "statsUrl": "stats.json",
+        "ambienceUrl": "rain-thunder.mp3",
         "directCodeforces": bool(sync.get("directCodeforces", True)),
         "refreshMinutes": int(sync.get("refreshMinutes", 10)),
         "deductions": bool(sync.get("deductions", True)),
@@ -201,8 +202,36 @@ def contact(P):
     if p.get("linkedin"):
         btns.append(f'<a class="btn" href="https://www.linkedin.com/in/{esc(p["linkedin"])}">{gen.svgicon("in")}LinkedIn</a>')
     if p.get("resume"):
-        btns.append(f'<a class="btn btn--ghost" href="{esc(p["resume"])}">{gen.svgicon("doc")}Resume</a>')
+        btns.append(f'<a class="btn btn--ghost" data-newtab href="{esc(p["resume"])}">{gen.svgicon("doc")}Resume</a>')
     return "\n        ".join(btns)
+
+
+OPENS = "opens in a new tab"
+_A = re.compile(r'<a\b([^>]*)>(.*?)</a>', re.S)
+
+
+def opens_in_new_tab(html):
+    """Every link that leaves the page (a web address, or a file such as the resume) opens in a new tab, so a visitor who follows a case, a profile or a live
+    demo still has the portfolio waiting where they left it. In-page links (#...) and mailto:/tel: stay as they are. Each such link also tells assistive
+    technology: by adding to its aria-label if it has one, or with a visually hidden note if not. main.js applies the same rule to links set at run time."""
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        h = re.search(r'\bhref="([^"]*)"', attrs)
+        if not h or "target=" in attrs:
+            return m.group(0)
+        href = h.group(1)
+        forced = " data-newtab" in attrs
+        attrs = attrs.replace(" data-newtab", "")
+        if href.startswith(("#", "mailto:", "tel:", "javascript:")) or not (forced or re.match(r"(?i)https?:|//", href) or re.search(r"(?i)\.(pdf|docx?|rtf|txt)(\?|#|$)", href)):
+            return m.group(0)
+        attrs += ' target="_blank" rel="noopener noreferrer"'
+        label = re.search(r'\baria-label="([^"]*)"', attrs)
+        if label:
+            attrs = attrs.replace(label.group(0), f'aria-label="{label.group(1)}, {OPENS}"')
+        else:
+            inner += f'<span class="vh"> ({OPENS})</span>'
+        return f"<a{attrs}>{inner}</a>"
+    return _A.sub(fix, html)
 
 
 def beats(P):
@@ -236,6 +265,7 @@ def build(P, out_dir):
     for k, v in swaps.items():
         body = body.replace(k, v)
     assert "{{" not in body, "unfilled placeholder"
+    body = opens_in_new_tab(body)
     titles = "{ " + ", ".join(f"{i}: {js_str(c['title'])}" for i, c in enumerate(P["cases"], 1)) + " }"
     likes = "{ " + ", ".join(f"{i}: {js_str(c['visitorLikes'])}" for i, c in enumerate(P["cases"], 1)) + " }"
     tourjs = re.sub(r"\{\{\s*BEATS\s*\}\}", lambda _: beats(P), read("tour.js"))
@@ -274,7 +304,7 @@ def build(P, out_dir):
 <meta property="og:description" content="{desc}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-{share}<link rel="icon" href="{gen.brand_favicon(initials)}">
+{share}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0A08'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23C9A85A' stroke-width='1.6'/%3E%3Ctext x='16' y='20.8' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='12.5' fill='%23C9A85A'%3E{initials}%3C/text%3E%3C/svg%3E">
 <script>try{{document.documentElement.classList.add('js');var t=localStorage.getItem('pj-theme')||'light';document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
 try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-tour','tour-on')}}catch(e){{}}</script>
 <style>
@@ -302,6 +332,7 @@ try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"wrote {out}  {os.path.getsize(out)/1024:.0f} KB")
+    shutil.copyfile(os.path.join(SRC, "rain-thunder.mp3"), os.path.join(out_dir, "rain-thunder.mp3"))   # the tour's sound bed: fetched only when a visitor turns sound on, so the page itself stays light
     if has_og:
         shutil.copyfile(og_file, os.path.join(out_dir, "og.jpg"))
     # the starting stats file: identical to the embedded seed, so a fresh deploy shows the same figures either way

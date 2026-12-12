@@ -721,11 +721,11 @@ h1 .redact {
 
 @keyframes write {
   from {
-    clip-path: inset(-14% 100% -14% 0)
+    clip-path: inset(-1em 100% -1em 0)
   }
 
   to {
-    clip-path: inset(-14% -2% -14% 0)
+    clip-path: inset(-1em -2% -1em 0)
   }
 }
 
@@ -2505,7 +2505,7 @@ h1 .redact {
 }
 
 .wr {
-  clip-path: inset(-20% -2% -20% 0)
+  clip-path: inset(-1em -2% -1em 0)
 }
 
 .wr.play {

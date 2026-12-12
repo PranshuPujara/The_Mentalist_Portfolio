@@ -205,6 +205,10 @@ def contact(P):
         btns.append(f'<a class="btn" href="https://github.com/{esc(p["github"])}">{gen.svgicon("git")}GitHub</a>')
     if p.get("linkedin"):
         btns.append(f'<a class="btn" href="https://www.linkedin.com/in/{esc(p["linkedin"])}">{gen.svgicon("in")}LinkedIn</a>')
+    if p.get("x"):
+        btns.append(f'<a class="btn" href="https://x.com/{esc(p["x"].lstrip("@"))}">{gen.svgicon("x")}X</a>')
+    if p.get("instagram"):
+        btns.append(f'<a class="btn" href="https://www.instagram.com/{esc(p["instagram"].lstrip("@"))}/">{gen.svgicon("ig")}Instagram</a>')
     if p.get("resume"):
         btns.append(f'<a class="btn btn--ghost" data-newtab href="{esc(p["resume"])}">{gen.svgicon("doc")}Resume</a>')
     return "\n        ".join(btns)

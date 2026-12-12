@@ -25,6 +25,8 @@ ICON = {
     "mail": '<rect x="6" y="14" width="52" height="36" rx="3"/><path d="M8 18 L32 36 L56 18"/>',
     "git": '<circle cx="18" cy="14" r="6"/><circle cx="18" cy="50" r="6"/><circle cx="46" cy="26" r="6"/><path d="M18 20 V44 M46 32 C46 42 30 38 20 45"/>',
     "in": '<rect x="8" y="8" width="48" height="48" rx="4"/><path d="M20 28 V44 M20 20 V21 M30 44 V28 M30 34 C30 26 44 26 44 34 V44"/>',
+    "x": '<svg viewBox="0 0 24 24" x="12" y="12" width="40" height="40"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" style="fill:currentColor" stroke="none"/></svg>',
+    "ig": '<rect x="8" y="8" width="48" height="48" rx="14"/><circle cx="32" cy="32" r="11"/><path d="M45 19 V19.5"/>',
     "doc": '<path d="M14 6 H38 L50 18 V58 H14 Z"/><path d="M38 6 V18 H50"/><path d="M22 30 H42 M22 38 H42 M22 46 H34"/>',
     "brain": '<path d="M32 10 C22 6 12 14 14 24 C8 28 10 40 18 42 C20 52 32 54 32 54 C32 54 44 52 46 42 C54 40 56 28 50 24 C52 14 42 6 32 10 Z"/><path d="M32 12 V52"/>',
 }

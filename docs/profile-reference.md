@@ -31,6 +31,8 @@ Who you are and how to reach you.
 | `email` | no | Shown under the contact buttons and used for the Email button. Empty hides both. |
 | `github` | yes\* | Your username only (`octocat`, not a link). Used for the GitHub button and to build each project's repository link. \*Not needed if every case's `repo` is a full link. |
 | `linkedin` | no | The part after `linkedin.com/in/`. Empty hides the button. |
+| `x` | no | Your X username (`octocat`, with or without the @). Empty or missing hides the button. |
+| `instagram` | no | Your Instagram username (with or without the @). Empty or missing hides the button. |
 | `resume` | no | A full `https://` link to your resume. Empty hides the button. |
 
 ## handles

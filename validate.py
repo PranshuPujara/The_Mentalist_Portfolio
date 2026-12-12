@@ -65,7 +65,7 @@ def validate(P, base_dir, strict=False):
         em = person.get("email", "")
         if em and not em.startswith("YOUR_") and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", em):
             W(f"person.email: '{em}' does not look like an email address.")
-        for k in ("github", "linkedin"):
+        for k in ("github", "linkedin", "x", "instagram"):
             v = person.get(k, "")
             if v and not v.startswith("YOUR_") and ("/" in v or " " in v):
                 E(f"person.{k}: give only the username (like 'octocat'), not a full link.")

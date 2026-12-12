@@ -48,7 +48,7 @@
     }
     function build() {
       master = ctx.createGain(); master.gain.value = 0;
-      fade = ctx.createGain(); fade.gain.value = 1;
+      fade = ctx.createGain(); fade.gain.value = end;      // not 1: the page may already be past the film when the sound is first built
       master.connect(fade); fade.connect(ctx.destination);
       ready = true;
     }
@@ -717,7 +717,7 @@
     sb.addEventListener('click', () => setSound(!snd.running, true));
     walkBtn.addEventListener('click', () => { if (pref !== 'off' && !snd.running) setSound(true, true); });   // Walk in is a clear yes to the room, unless the visitor has said no before
     const unlock = e => {                                                                                     // a returning visitor who left it on: the first gesture brings it back
-      if (pref !== 'on' || snd.running || (e.target && e.target.closest && e.target.closest('#sound'))) return;
+      if (pref !== 'on' || snd.running || !inFilm() || (e.target && e.target.closest && e.target.closest('#sound'))) return;   // never from the case file: a revisit that lands there stays quiet
       if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return;
       setSound(true, false);
     };
@@ -726,6 +726,11 @@
       if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { e.preventDefault(); setSound(!snd.running, true); }
     });
     document.addEventListener('visibilitychange', () => snd.hide(document.hidden));
+    /* The film tells the sound where the camera is on every frame, but it draws nothing once the page owns the screen. So the sound is also told here: out of the film it is silent,
+       whatever happened before (a reload that lands in the case file, a tab that comes back, a jump by link). */
+    let quiet = false;
+    const hush = () => { const q = !inFilm(); if (q !== quiet) { quiet = q; if (q) snd.at(1); } };
+    addEventListener('scroll', hush, { passive: true }); addEventListener('pageshow', hush); document.addEventListener('visibilitychange', hush); setTimeout(hush, 0);   // after init, when inFilm exists
     paint();
   }
   const note = document.createElement('div');

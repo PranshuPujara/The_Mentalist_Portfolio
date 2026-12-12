@@ -22,8 +22,6 @@ import gen  # noqa: E402
 import tour_scene  # noqa: E402
 import validate  # noqa: E402
 
-# The browser-tab icon is deliberately not the PP monogram: a teacup with two threads of steam, the one prop that belongs to the case room.
-TAB_ICON = "data:image/svg+xml," + '%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%231B1210%22/%3E%3Cpath%20d=%22M25%2044H71C71%2062%2062%2073%2048%2073C34%2073%2025%2062%2025%2044Z%22%20fill=%22%23F1E6CF%22/%3E%3Cpath%20d=%22M71%2049H77A9%209%200%200%201%2077%2067H67%22%20fill=%22none%22%20stroke=%22%23F1E6CF%22%20stroke-width=%225.5%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M16%2081H80%22%20stroke=%22%23F1E6CF%22%20stroke-width=%226%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M39%2036C31%2028%2047%2024%2040%2013M56%2036C48%2028%2064%2024%2057%2013%22%20fill=%22none%22%20stroke=%22%23E04A59%22%20stroke-width=%225.5%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E'
 from content import esc, js_str, rich  # noqa: E402
 
 SRC = os.path.join(HERE, "src")
@@ -294,6 +292,11 @@ def build(P, out_dir):
                   f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="{base}og.jpg">\n')
     else:
         share += '<meta name="twitter:card" content="summary">\n'
+    # browser-tab icon: the person's own logo when present, served beside the page so index.html stays light; otherwise the initials seal
+    logo_src = next((os.path.join(content.base_dir(), "images", n) for n in ("logo.png", "logo.jpg", "logo.jpeg")
+                     if os.path.isfile(os.path.join(content.base_dir(), "images", n))), None)
+    logo_name = ("logo" + os.path.splitext(logo_src)[1].lower()) if logo_src else None
+    tab_icon = logo_name or gen.brand_favicon(P["person"]["initials"])
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -310,7 +313,7 @@ def build(P, out_dir):
 <meta property="og:description" content="{desc}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-{share}<link rel="icon" href="{TAB_ICON}">
+{share}<link rel="icon" href="{tab_icon}">
 <script>try{{document.documentElement.classList.add('js');var t=localStorage.getItem('pj-theme')||'light';document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
 try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-tour','tour-on')}}catch(e){{}}</script>
 <style>
@@ -339,6 +342,8 @@ try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d
         f.write(html)
     print(f"wrote {out}  {os.path.getsize(out)/1024:.0f} KB")
     shutil.copyfile(os.path.join(SRC, "rain-thunder.mp3"), os.path.join(out_dir, "rain-thunder.mp3"))   # the tour's sound bed: fetched only when a visitor turns sound on, so the page itself stays light
+    if logo_name:
+        shutil.copyfile(logo_src, os.path.join(out_dir, logo_name))   # the browser-tab icon, kept outside index.html
     if has_og:
         shutil.copyfile(og_file, os.path.join(out_dir, "og.jpg"))
     # the starting stats file: identical to the embedded seed, so a fresh deploy shows the same figures either way

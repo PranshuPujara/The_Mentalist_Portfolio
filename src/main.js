@@ -472,8 +472,7 @@
   /* ------------------------------------------------------------ Case 000: a cold read from what this page can see
      Everything here is read from this window and stays in it. The only thing kept is a small note in localStorage (visit count,
      last visit, the score of my own bets), which the visitor can clear from the sheet. */
-  const TITLES = {{ TITLES }
-};
+  const TITLES = {{ TITLES }};
 const LIKES = {{ LIKES }};
 
 // what the visitor has done on this page so far

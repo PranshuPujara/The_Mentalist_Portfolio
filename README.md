@@ -1,6 +1,6 @@
 # Pranshu Pujara: portfolio
 
-**Live site: https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO/**
+**Live site: https://pranshu.tech/**
 
 A portfolio built as a case file. A short film plays first: a late-night case room, agents talking about one open file, and a camera that settles on a whiteboard where three projects are pinned. Scroll to move through it; the page opens up behind it.
 
@@ -167,6 +167,8 @@ docs/                  the guides
 AGENTS.md CLAUDE.md    rules for AI coding assistants
 .github/workflows/     CI (tests, strict build) and deploy
 ```
+
+Not sure where to start? The short guides live in [`docs/`](docs/): [make it yours](docs/make-it-yours.md), [profile reference](docs/profile-reference.md), [deploying](docs/deploy.md), [troubleshooting](docs/troubleshooting.md) and [architecture](docs/architecture.md). Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md); the rules for AI assistants are in [AGENTS.md](AGENTS.md).
 
 ### Notes
 

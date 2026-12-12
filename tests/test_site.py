@@ -137,6 +137,12 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
         self.assertIn('id="c0print"', sheet)
         self.assertIn('id="c0rings"', sheet)
 
+    def test_rooms_do_not_cover_the_red_thread_in_the_dark_theme(self):
+        """The thread sits above each room's wash. If the z-index reset loses to style.css, every room stacks above the rail and hides it."""
+        with open(os.path.join(ROOT, "src", "rooms.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn(".page>.sec:not(#rail),.page>.cold:not(#rail){z-index:auto}", css)
+
     def test_every_card_on_the_board_leads_somewhere_that_exists(self):
         """Each pinned card's data-go must be an id on the page, and each ledger row is addressable (ev-1, ev-2, ...) so a slip can lead to the row it is about."""
         with tempfile.TemporaryDirectory() as out:

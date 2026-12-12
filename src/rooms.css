@@ -91,8 +91,9 @@ body {
 }
 
 /* ---------- every section is a room: a full-bleed wash that fades in out of the dark and back into it ---------- */
-.page>.sec,
-.page>.cold {
+/* :not(#rail) matches the specificity of the rule in style.css that gives page children z-index 2; without it that rule wins, each room becomes a stacking context above the rail, and its opaque wash hides the thread in the dark theme */
+.page>.sec:not(#rail),
+.page>.cold:not(#rail) {
   z-index: auto
 }
 
@@ -581,6 +582,12 @@ body {
 
 .step.on::before {
   height: 72%
+}
+
+@media (min-width:1061px) {
+  :root[data-theme="dark"] .step:not(.on) {
+    opacity: .44
+  }
 }
 
 .step b {

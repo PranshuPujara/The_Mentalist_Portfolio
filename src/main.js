@@ -426,6 +426,7 @@
     clearTimeout(seenT);
     if (e.isIntersecting && !opened) seenT = setTimeout(showNote, hunt ? 500 : 1800);   // someone already hunting for it gets the answer sooner
   }), { threshold: .6 }).observe(foot);
+
   /* ------------------------------------------------------------ toolkit filter */
   const kit = $('#kit');
   $$('#kitPick button').forEach(b => b.addEventListener('click', () => {
@@ -725,7 +726,7 @@ $('#coldForget').addEventListener('click', () => {
 
 const dlg = $('#c0');
 /* The print: a fingerprint drawn from what this browser reports. Same browser, same print;
-   nothing is sent anywhere. Strings in, numbers out, seeded noise shapes the ridges. */
+   no request is made. Strings in, numbers out, seeded noise shapes the ridges. */
 const NS = 'http://www.w3.org/2000/svg';
 function printFacts() {
   const n = navigator, s = screen, tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();

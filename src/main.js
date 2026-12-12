@@ -338,7 +338,7 @@
   });
 
   /* ------------------------------------------------------------ case 003: the moment it knows */
-  const ex3 = $('.ex-crash'), trace = ex3 && $('.trace', ex3), route = $('#route'), rider = ex3 && $('.rider', ex3), sosG = ex3 && $('.sos', ex3), hits = ex3 ? $$('.hit', ex3) : [];
+  const ex3 = $('.ex-crash'), trace = ex3 && $('.trace', ex3), route = $('#route'), rider = ex3 && $('.rider', ex3), sosG = ex3 && $('.sos', ex3), mapG = ex3 && $('.streets', ex3), hits = ex3 ? $$('.hit', ex3) : [];
   const st3 = $('#st3'), stTxt = $('#stTxt'), replay = $('#replay');
   const fs = ex3 ? +ex3.dataset.fs : 0, RLEN = route ? route.getTotalLength() : 0;
   const msgs = { riding: 'Riding. Watching GPS and motion.', impact: 'Impact detected.', sos: 'SOS alert sent.' };
@@ -347,14 +347,14 @@
     trace.style.strokeDashoffset = 0;
     const p = route.getPointAtLength(RLEN);
     rider.setAttribute('cx', p.x); rider.setAttribute('cy', p.y);
-    sosG.style.opacity = 1; hits.forEach(h => h.style.opacity = 1); setS('sos');
+    sosG.style.opacity = 1; hits.forEach(h => h.style.opacity = 1); mapG.style.opacity = 1; setS('sos');
   }
   let crashBusy = false;
   function crashPlay() {
     if (crashBusy) return;
     if (reduce()) { crashFinal(); return; }
     crashBusy = true; replay.disabled = true;
-    sosG.style.opacity = 0; hits.forEach(h => h.style.opacity = 0);
+    sosG.style.opacity = 0; hits.forEach(h => h.style.opacity = 0); mapG.style.opacity = '';
     trace.style.strokeDashoffset = 1; setS('riding');
     const D = 4600, t0 = performance.now(); let phase = 0;
     const step = now => {
@@ -364,7 +364,7 @@
       rider.setAttribute('cx', pt.x); rider.setAttribute('cy', pt.y);
       if (p >= fs && phase < 1) { phase = 1; setS('impact'); hits.forEach(h => h.style.opacity = 1); }
       if (p >= fs + .06 && phase < 2) {
-        phase = 2; setS('sos'); sosG.style.opacity = 1;
+        phase = 2; setS('sos'); sosG.style.opacity = 1; mapG.style.opacity = 1;
         $$('.ring', sosG).forEach((r, i) => r.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: +r.getAttribute('opacity') }], { duration: 700, delay: i * 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
       }
       if (p < 1) requestAnimationFrame(step); else { crashBusy = false; replay.disabled = false; }
@@ -377,7 +377,7 @@
     trace.style.strokeDashoffset = 1 - p;
     const pt = route.getPointAtLength(RLEN * clamp(p / fs));
     rider.setAttribute('cx', pt.x); rider.setAttribute('cy', pt.y);
-    sosG.style.opacity = 0; hits.forEach(h => h.style.opacity = 0); setS('riding');
+    sosG.style.opacity = 0; hits.forEach(h => h.style.opacity = 0); mapG.style.opacity = ''; setS('riding');
   }
   onSee($('#ex3'), () => { if (!wide.matches) crashPlay(); }, .55);
   if (replay) replay.addEventListener('click', crashPlay);

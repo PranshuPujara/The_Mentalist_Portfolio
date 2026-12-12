@@ -252,7 +252,7 @@ def crash():
             f'<circle class="hit" cx="{sx:.1f}" cy="{sy:.1f}" r="5.5" fill="none" stroke="var(--red)" stroke-width="2"/>'
             f'<text class="hit hd" x="{sx+14:.1f}" y="{sy+6:.1f}" font-size="26" fill="var(--burg)" transform="rotate(-4 {sx+14:.1f} {sy+6:.1f})">impact</text>'
             '<g class="streets" fill="none" stroke="var(--ink2)" stroke-width="1" opacity="0"><path d="M24 226H496M24 262H496M24 298H496M92 214V318M204 214V318M300 214V318M410 214V318" opacity=".35"/>'
-            '<path class="mpin" d="M352 252c-9 0-15-6-15-14 0-10 15-26 15-26s15 16 15 26c0 8-6 14-15 14z" fill="var(--red)" stroke="none" opacity="1"/><circle cx="352" cy="238" r="5" fill="var(--paper)" stroke="none"/></g>'
+            '<path class="mpin" d="M352 260C352 260 337 246 337 236A15 15 0 0 1 367 236C367 246 352 260 352 260Z" fill="var(--red)" stroke="none" opacity="1"/><circle cx="352" cy="236" r="5" fill="var(--paper)" stroke="none"/></g>'
             '<text x="24" y="206" font-size="13" class="ink2">GPS route</text>'
             f'<path id="route" d="{route}" fill="none" class="ln2" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>'
             f'<g class="sos">{rings}<circle cx="352" cy="266" r="6" fill="var(--red)"/><text x="394" y="271" font-size="15" class="ink">SOS</text></g>'

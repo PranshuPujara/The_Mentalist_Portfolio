@@ -241,6 +241,20 @@ def build_to(out, profile=None, env=None):
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=e)
 
 
+def build_without_site_url(out, env=None):
+    """Build the real profile with site.url cleared, so the 'no address' branch is exercised regardless of whether profile.json sets a custom domain."""
+    with open(os.path.join(ROOT, "profile.json"), encoding="utf-8") as f:
+        p = json.load(f)
+    p.setdefault("site", {})["url"] = ""
+    fd, path = tempfile.mkstemp(prefix=".tmp-nosite-", suffix=".json", dir=ROOT)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(p, f)
+        return build_to(out, profile=path, env=env)
+    finally:
+        os.remove(path)
+
+
 def read_page(out):
     with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
         return f.read()
@@ -368,7 +382,7 @@ class TestLinkPreview(unittest.TestCase):
 
     def test_without_a_site_address_there_is_no_preview_picture_tag(self):
         with tempfile.TemporaryDirectory() as out:
-            self.assertEqual(build_to(out).returncode, 0)
+            self.assertEqual(build_without_site_url(out).returncode, 0)
             html = read_page(out)
             self.assertNotIn("og:image", html)
             self.assertIn('name="twitter:card" content="summary"', html)
@@ -376,7 +390,7 @@ class TestLinkPreview(unittest.TestCase):
 
     def test_site_url_from_the_deploy_gives_the_full_preview(self):
         with tempfile.TemporaryDirectory() as out:
-            res = build_to(out, env={"SITE_URL": "https://example.github.io/folio"})
+            res = build_without_site_url(out, env={"SITE_URL": "https://example.github.io/folio"})
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             html = read_page(out)
             self.assertIn('rel="canonical" href="https://example.github.io/folio/"', html)

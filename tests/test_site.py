@@ -180,7 +180,7 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, f"example build failed: {res.stderr}")
             with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
-                html = f.read().lower().replace("https://github.com/pranshupujara/the_mentalist_postfolio", "")
+                html = f.read().lower().replace("https://github.com/pranshupujara/the_mentalist_portfolio", "")
         for token in ("pranshu", "pujara", "nirma"):
             self.assertNotIn(token, html, f"Author token '{token}' leaked into example build")
 
@@ -355,7 +355,7 @@ class TestExampleFork(unittest.TestCase):
             html = read_page(out)
         self.assertIn("Sheldon", html)
         # allowed: the third chapter mark of the walk (`CHAPTERS` in src/tour.js; a fork renames it there) and the footer's repo link
-        cleaned = html.replace("https://github.com/PranshuPujara/The_Mentalist_Postfolio", "").replace("['Patrick Jane', .37]", "")
+        cleaned = html.replace("https://github.com/PranshuPujara/The_Mentalist_Portfolio", "").replace("['Patrick Jane', .37]", "")
         self.assertEqual(SHOW_NAMES.findall(cleaned), [], "the example page carries the original show's names")
 
 

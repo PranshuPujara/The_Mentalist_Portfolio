@@ -20,6 +20,6 @@ jobs:
         run: python3 build.py --profile examples/sheldon/profile.json --out /tmp/example
       - name: Example contains none of the original author's text
         run: |
-          if sed 's|https://github.com/PranshuPujara/The_Mentalist_Postfolio||g' /tmp/example/index.html | grep -q -i -e pranshu -e pujara -e nirma; then
+          if sed 's|https://github.com/PranshuPujara/The_Mentalist_Portfolio||g' /tmp/example/index.html | grep -q -i -e pranshu -e pujara -e nirma; then
             echo "The example build still contains the original portfolio's text"; exit 1
           fi

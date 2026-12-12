@@ -301,6 +301,16 @@ def build(P, out_dir):
                      if os.path.isfile(os.path.join(content.base_dir(), "images", n))), None)
     logo_name = ("logo" + os.path.splitext(logo_src)[1].lower()) if logo_src else None
     tab_icon = logo_name or gen.brand_favicon(P["person"]["initials"])
+    # Microsoft Clarity analytics, on for every build of this project
+    analytics = (
+        '<script type="text/javascript">\n'
+        '(function(c,l,a,r,i,t,y){\n'
+        '    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n'
+        '    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;\n'
+        '    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n'
+        '})(window, document, "clarity", "script", "zs4x0s05ud");\n'
+        '</script>\n'
+    )
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -323,8 +333,9 @@ try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d
 <style>
 {font_css()}
 {css}
-</style>
-</head>
+ </style>
+{analytics}</head>
+
 <body>
 {body}
 <script type="application/json" id="cfg">{json.dumps(config(P), indent=1)}</script>

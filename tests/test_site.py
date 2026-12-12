@@ -347,7 +347,8 @@ class TestPageStructure(unittest.TestCase):
         self.assertEqual(self.scan.unsafe_blank, [])
 
     def test_nothing_is_loaded_from_another_site(self):
-        self.assertEqual(self.scan.external, [])
+        external = [u for u in self.scan.external if not u.startswith("https://www.clarity.ms/tag/")]
+        self.assertEqual(external, [])
         self.assertIsNone(re.search(r"url\(\s*['\"]?(?:https?:)?//|@import", self.html), "a stylesheet reaches another site")
 
     def test_document_basics(self):

@@ -18,6 +18,8 @@
         "email": { "type": "string", "description": "Shown on the contact section. Empty hides it." },
         "github": { "type": "string", "description": "Username only, such as octocat. Also builds the links to your case repositories." },
         "linkedin": { "type": "string", "description": "The part after linkedin.com/in/. Empty hides the button." },
+        "x": { "type": "string", "description": "X (Twitter) username, without the @. Empty hides the button." },
+        "instagram": { "type": "string", "description": "Instagram username, without the @. Empty hides the button." },
         "resume": { "type": "string", "description": "Full https link to your resume. Empty hides the button." }
       }
     },

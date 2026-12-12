@@ -685,11 +685,27 @@ def board():
     inner += '<circle cx="1020" cy="520" r="9" fill="#b01e2f"/><circle cx="1020" cy="520" r="20" fill="none" stroke="#b01e2f" stroke-width="2" opacity=".6"/>'
     inner += f'<text x="890" y="598" font-family="PJ Serif" font-size="{M.fit(cases[2]["title"], "serif", 34, 240):g}" fill="#2a2420">{xesc(cases[2]["title"])}</text>' + (typed(890, 614, xesc(line(cases[2])), M.fit(line(cases[2]), "type", 11.5, 230), "#5e4033") if line(cases[2]) else "")
     s += card(870, 400, 250, 220, -2, inner, go="#case-003", label=f"Case 003: {cases[2]['title']}")
+    # --- evidence slips: each leads to the ledger row it is about (the row whose kind, label, figures and note share the most words and numbers with the slip),
+    #     or to the Evidence Room as a whole when nothing matches. Rows are numbered ev-1, ev-2 ... in the order of profile.json's ledger (gen.py).
+    def _tok(text):
+        t = re.sub(r"(?<=\d),(?=\d)", "", str(text).lower())
+        return {w for w in re.findall(r"[a-z]{3,}|\d+", t)} - {"the", "and", "of", "on", "record", "open", "source"}
+
+    def slip_target(l1, l2):
+        want = _tok(l1 + " " + l2)
+        best, at = 0, "#evidence"
+        for i, r in enumerate(PF["ledger"]):
+            have = _tok(" ".join(str(v) for v in r.values()))
+            score = len(want & have)
+            if score > best:
+                best, at = score, f"#ev-{i + 1}"
+        return at
+
     # --- evidence slips
     def slip(x, y, w, h, rot, l1, l2, big):
         i = typed(x + 14, y + 22, xesc(l1), M.fit(l1, "type", 12, w - 28), "#7a1f2b")
         i += f'<text x="{x+14}" y="{y+h-14}" font-family="PJ Type" font-size="{M.fit(l2, "type", big, w - 28):g}" fill="#2a2420">{xesc(l2)}</text>'
-        return card(x, y, w, h, rot, i, go="#evidence", label=f"Evidence: {l1}")
+        return card(x, y, w, h, rot, i, go=slip_target(l1, l2), label=f"Evidence: {l1}")
     # four fixed places on the board, pinned in the order they appear in profile.json
     for (x, y, w, h, rot, big), sl in zip([(880, 66, 240, 84, 2.5, 30), (400, 46, 250, 70, -1.5, 22), (690, 56, 160, 70, 2, 15), (90, 292, 210, 74, 1.8, 24)],
                                           PF["tour"]["slips"]):

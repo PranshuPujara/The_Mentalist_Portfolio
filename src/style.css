@@ -1838,6 +1838,48 @@ h1 .redact {
   border-bottom: 1px dotted var(--rule)
 }
 
+/* a slip on the board leads to one row of the ledger: circled once in red marker, then left alone */
+.ev.hit {
+  outline: none
+}
+
+.ev.hit::after {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+  border: 3px solid var(--red);
+  border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px;
+  pointer-events: none;
+  animation: evhit 2.4s ease-out forwards
+}
+
+@keyframes evhit {
+  0% {
+    opacity: 0;
+    transform: scale(1.06) rotate(-.6deg)
+  }
+
+  14% {
+    opacity: .95;
+    transform: none
+  }
+
+  75% {
+    opacity: .95
+  }
+
+  100% {
+    opacity: 0
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev.hit::after {
+    animation: none;
+    opacity: .9
+  }
+}
+
 .ev:last-child {
   border-bottom: 0
 }

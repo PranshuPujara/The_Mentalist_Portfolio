@@ -632,9 +632,22 @@
     if (!el) return;
     requestAnimationFrame(() => {
       el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      const h = el.querySelector('h2,h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      // the page above the target settles while the scroll is under way (rows and sheets fitting themselves to their content), which can leave the target a few dozen pixels
+      // under the fixed header. Look again once it has stopped, and finish the job.
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      for (const ms of [900, 1700]) setTimeout(() => { const d = el.getBoundingClientRect().top - pad; if (Math.abs(d) > 4) scrollBy({ top: d, behavior: reduceMotion ? 'auto' : 'smooth' }); }, ms);
+      const h = el.matches('.ev') ? el : el.querySelector('h2,h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      if (el.matches('.ev')) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2600); }   // a slip leads to one row of the ledger: circle it
     });
   }
+  /* A card answers only while enough of it is on screen to be what the visitor is pointing at. Near the end of the approach the board outgrows the window (on desktop only 2 or 3
+     of the 7 cards are whole by p .9, on a phone the case cards are off screen from the start), and a card that is mostly cut off is not a target. The camera must be calm too:
+     a label that appears for a card sliding past the pointer is a label for the wrong thing. */
+  const inView = c => {
+    const r = stage.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    const w = Math.min(cr.right, r.right) - Math.max(cr.left, r.left), h = Math.min(cr.bottom, r.bottom) - Math.max(cr.top, r.top);
+    return w > 0 && h > 0 && (w * h) / (cr.width * cr.height) >= .6;
+  };
   const tipAt = c => {                                   // the label sits just above the card (below it where there is no room), never on top of what the card says
     btip.firstChild.textContent = c.dataset.label;
     const r = stage.getBoundingClientRect(), cr = c.getBoundingClientRect(), w = btip.offsetWidth || 220, h = btip.offsetHeight || 44;
@@ -651,15 +664,30 @@
     a.addEventListener('blur', () => { c.classList.remove('on'); btip.classList.remove('on'); });
     a.addEventListener('click', e => { e.preventDefault(); openAt(c.dataset.go); });
     bkeys.append(a);
-    c.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') tipAt(c); });
+    c.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && !mv && inView(c)) tipAt(c); });
     c.addEventListener('pointerleave', () => btip.classList.remove('on'));
-    c.addEventListener('click', () => openAt(c.dataset.go));
+    c.addEventListener('click', () => { if (inView(c)) openAt(c.dataset.go); });
   }
   stage.append(bkeys);
+  /* On a phone held upright the board is wider than the screen: only its middle is in view, so the case cards cannot be reached. The same three cases and the Evidence Room are
+     offered as a row of tags along the bottom while the board is live (and only then). Wide screens never see it. */
+  const btray = document.createElement('nav');
+  btray.className = 'btray'; btray.setAttribute('aria-hidden', 'true'); btray.hidden = true;
+  for (const c of bcards) {
+    const go = c.dataset.go, k = /^#case-(\d+)/.exec(go);
+    if (!k && (go !== '#evidence' && !/^#ev-/.test(go) || btray.querySelector('[data-go="#evidence"]'))) continue;
+    const b = document.createElement('button');
+    b.type = 'button'; b.tabIndex = -1; b.dataset.go = k ? go : '#evidence';
+    b.innerHTML = k ? `<i>${k[1]}</i>${c.dataset.label.replace(/^Case \d+: /, '')}` : '<i>\u2605</i>Evidence';
+    b.addEventListener('click', () => openAt(b.dataset.go));
+    btray.append(b);
+  }
+  stage.append(btray);
+  const portraitBoard = () => innerWidth < 700 && innerHeight > innerWidth;
   function boardState(p) {
     const live = p > .78 && p < .93;
     if (live === boardLive) return;
-    boardLive = live; stage.dataset.board = live ? '1' : '0'; bkeys.hidden = !live;
+    boardLive = live; stage.dataset.board = live ? '1' : '0'; bkeys.hidden = !live; btray.hidden = !(live && portraitBoard());
     if (!live) { btip.classList.remove('on'); for (const c of bcards) c.classList.remove('on'); }
   }
 

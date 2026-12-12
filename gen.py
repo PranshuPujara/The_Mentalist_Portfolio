@@ -410,6 +410,8 @@ def ledger():
             rows.append(simple(letter, r["value"], r["label"], r["note"], viz))
         else:
             rows.append(simple(letter, r["value"], r["label"], r.get("note", "")))
+    # every row gets an address (ev-1, ev-2, ...) so the slips on the board can lead to the row they are about
+    rows = [r.replace('<li class="ev', f'<li id="ev-{i + 1}" class="ev', 1) for i, r in enumerate(rows)]
     return '<ol class="ledger paper">' + "".join(rows) + "</ol>"
 
 

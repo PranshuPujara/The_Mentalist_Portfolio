@@ -979,6 +979,86 @@ html.has-tour:not(.tour-ready) {
   opacity: 1
 }
 
+.btray {
+  position: absolute;
+  z-index: 7;
+  left: 0;
+  right: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: none
+}
+
+.btray[hidden] {
+  display: none
+}
+
+.btray button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 13px 8px 9px;
+  border: 1px solid rgba(232, 196, 138, .55);
+  background: rgba(10, 6, 4, .88);
+  color: #f1e6c8;
+  font: 13px/1.2 var(--type, 'PJ Type', monospace);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: trayin .5s var(--ease) both
+}
+
+.btray button:nth-child(2) {
+  animation-delay: .07s
+}
+
+.btray button:nth-child(3) {
+  animation-delay: .14s
+}
+
+.btray button:nth-child(4) {
+  animation-delay: .21s
+}
+
+.btray button i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #7a1f2b;
+  color: #f6ecd0;
+  font-size: 12px
+}
+
+.btray button:active {
+  background: #7a1f2b
+}
+
+@keyframes trayin {
+  from {
+    opacity: 0;
+    transform: translateY(10px)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .btray button {
+    animation: none
+  }
+}
+
 .btip small {
   display: block;
   margin-top: 3px;

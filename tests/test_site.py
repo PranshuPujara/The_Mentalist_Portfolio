@@ -137,6 +137,19 @@ class TestBuildDeterminismAndOutput(unittest.TestCase):
         self.assertIn('id="c0print"', sheet)
         self.assertIn('id="c0rings"', sheet)
 
+    def test_every_card_on_the_board_leads_somewhere_that_exists(self):
+        """Each pinned card's data-go must be an id on the page, and each ledger row is addressable (ev-1, ev-2, ...) so a slip can lead to the row it is about."""
+        with tempfile.TemporaryDirectory() as out:
+            res = build_to(out)
+            self.assertEqual(res.returncode, 0, f"build.py failed: {res.stderr}")
+            html = read_page(out)
+        goes = re.findall(r'class="bcard" data-go="#([^"]+)"', html)
+        self.assertEqual(len(goes), 7, "three cases and four evidence slips")
+        for g in goes:
+            self.assertIn(f'id="{g}"', html, f"a card on the board leads to #{g}, which is not on the page")
+        rows = re.findall(r'<li id="(ev-\d+)" class="ev', html)
+        self.assertGreaterEqual(len(rows), 4)
+
     def test_case_000_can_be_found(self):
         """Case 000 is opened by a small red face at the very end of the thread, so the way to it is laid out: the sealed card says the key is small and red, pressing it
         says where, and the footer has a note for the face (shown only once the footer has been in view)."""

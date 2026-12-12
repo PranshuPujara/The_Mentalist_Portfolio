@@ -179,6 +179,9 @@ def witnesses(P):
                                  ("codechef", "cc", "CodeChef", "https://www.codechef.com/users/")):
         if h.get(key):
             links.append(f'<a data-h="{tag}" href="{url}{esc(h[key])}">{label}</a>')
+    gh = P["person"].get("github", "")
+    if gh and "YOUR_" not in gh:     # the merged-pull-request count is checkable too: a search anyone can open
+        links.append(f'<a href="https://github.com/pulls?q=is%3Apr+author%3A{esc(gh)}+is%3Amerged">GitHub pull requests</a>')
     if not links:
         return ""
     return '<p class="witness">Cross-examine the witnesses:\n      ' + ",\n      ".join(links) + ".</p>"

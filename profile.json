@@ -121,7 +121,7 @@
         "An offline AI POS assistant built on SmolLM2-360M and WebGPU."
       ],
       "repo": "https://github.com/PranshuPujara/AI_Restaurant_Intelligence_Platform",
-      "live": "https://airestaurantintelligenceplatform-sujz7rfo2psjuvzbxdghu4.streamlit.app/",
+      "live": "https://petpooja-ai-copilot.vercel.app/",
       "exhibit": "restaurant",
       "visitorLikes": "You like it when data starts answering back.",
       "board": {

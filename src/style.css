@@ -721,11 +721,11 @@ h1 .redact {
 
 @keyframes write {
   from {
-    clip-path: inset(-1em 100% -1em 0)
+    clip-path: inset(-14% 100% -14% 0)
   }
 
   to {
-    clip-path: inset(-1em -2% -1em 0)
+    clip-path: inset(-14% -2% -14% 0)
   }
 }
 
@@ -2505,7 +2505,7 @@ h1 .redact {
 }
 
 .wr {
-  clip-path: inset(-1em -2% -1em 0)
+  clip-path: inset(-20% -2% -20% 0)
 }
 
 .wr.play {
@@ -2650,16 +2650,16 @@ h1 .redact {
   font-size: 13px
 }
 
-.foot .star {
-  color: var(--burg);
+.foot .r a {
+  color: var(--red);
+  font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--gold);
-  transition: color .2s
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px
 }
 
-.foot .star:hover {
-  color: var(--red)
+.foot .r a:hover {
+  text-decoration-thickness: 2px
 }
 
 /* ---------- case 000 ---------- */
@@ -3479,8 +3479,20 @@ dialog.c0[open]::backdrop {
     margin: 0
   }
 
+  /* two instrument bays side by side (the first one, the big one, runs across): stacked four deep the shelf was two and a half screens of scrolling on a phone */
   .kit {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 12px
+  }
+
+  .bay {
+    padding: 16px 12px 16px
+  }
+
+  .bay--big,
+  .bay:last-child:nth-child(even) {
+    grid-column: 1 / -1
   }
 
   .bay--big li {
@@ -3494,7 +3506,7 @@ dialog.c0[open]::backdrop {
   .ev {
     grid-template-columns: 50px minmax(0, 1fr);
     gap: 0 12px;
-    padding-right: 12px
+    padding: 15px 12px 15px 0
   }
 
   .ev>.pin {
@@ -3517,7 +3529,7 @@ dialog.c0[open]::backdrop {
   }
 
   .ev .viz {
-    margin-top: 18px
+    margin-top: 12px
   }
 
   .ev--s .num {
@@ -3529,7 +3541,7 @@ dialog.c0[open]::backdrop {
   }
 
   .ev .num {
-    font-size: 50px
+    font-size: 44px
   }
 
   .palace {

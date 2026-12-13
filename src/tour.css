@@ -1406,6 +1406,12 @@ html.has-tour:not(.tour-ready) {
 }
 
 @media (max-width:760px) {
+
+  /* a phone's thumb covers a screen at a time: the film is 9 screens long there, not 13 (the camera follows the scroll at a fixed top speed, so a quick flick is still smooth) */
+  .has-tour {
+    --tl: 900
+  }
+
   .t-line {
     margin: 12px 0 20px
   }

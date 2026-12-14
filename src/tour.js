@@ -526,6 +526,7 @@
     if (warming || veilBusy) return;
     const dt = Math.min(.08, (now - (lastT || now)) / 1000); lastT = now;
     if (auto && !auto.paused) {
+      if (auto.t0 === null) auto.t0 = now;
       const t = clamp((now - auto.t0) / auto.dur), e = .72 * t + .28 * (t * t * (3 - 2 * t));
       scrollTo({ top: top0 + lerp(auto.from, 1, e) * L, behavior: 'instant' });
       readScroll(); cur = target;
@@ -583,8 +584,11 @@
   function play() {
     const from = clamp((scrollY - top0) / L);
     if (from > .995) return;
-    auto = { t0: performance.now(), from, dur: (1 - from) * AUTO_MS, paused: false };
-    ui(); kick();
+    // The click is answered with a cheap paint (the Pause button replaces Walk in); the first frame of the moving scene is the expensive one, so it is
+    // started after that paint rather than inside it. The clock starts when the camera does, so the walk is not shortened by the wait.
+    auto = { t0: null, from, dur: (1 - from) * AUTO_MS, paused: false };
+    ui();
+    requestAnimationFrame(() => setTimeout(kick, 0));
   }
   function togglePause() {
     if (!auto) return;
@@ -984,7 +988,9 @@
   }
   setTimeout(() => warm(), 1500);   // if the fonts never report in, start anyway
   setTimeout(() => { if (!stage.classList.contains('ready')) { abortWarm = true; warmed = true; warming = false; layout(); readScroll(); cur = target; render(cur); show(); } }, 10000);   // and if the warm-up itself stalls, show the gate as it is rather than keep the cover down for good
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => warm());
+  /* The fonts come last in the file (so the first paint does not wait for 270 KB of them), and a browser only starts loading a face once it has laid something out in it: ask for
+     every one now, and walk the film once they are in. */
+  (document.fonts && document.fonts.load ? Promise.all([...document.fonts].map(f => f.load().catch(() => 0))).then(() => document.fonts.ready) : Promise.resolve()).then(() => warm(), () => warm());
   addEventListener('load', () => { layout(); readScroll(); cur = target; render(cur); });
 
   window.PJTour = {

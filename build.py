@@ -331,13 +331,14 @@ def build(P, out_dir):
 <script>try{{document.documentElement.classList.add('js');var t=localStorage.getItem('pj-theme')||'light';document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
 try{{if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('has-tour','tour-on')}}catch(e){{}}</script>
 <style>
-{font_css()}
 {css}
- </style>
+</style>
 {analytics}</head>
-
 <body>
 {body}
+<style>
+{font_css()}
+</style>
 <script type="application/json" id="cfg">{json.dumps(config(P), indent=1)}</script>
 <script type="application/json" id="stats-seed">{json.dumps(seed(P))}</script>
 <script>

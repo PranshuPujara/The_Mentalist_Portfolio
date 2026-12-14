@@ -472,8 +472,8 @@
   /* ------------------------------------------------------------ Case 000: a cold read from what this page can see
      Everything here is read from this window and stays in it. The only thing kept is a small note in localStorage (visit count,
      last visit, the score of my own bets), which the visitor can clear from the sheet. */
-  const TITLES = {{ TITLES }};
-const LIKES = {{ LIKES }};
+  const TITLES = {{TITLES}};
+  const LIKES = {{LIKES}};
 
 // what the visitor has done on this page so far
 const dwell = {}; const entered = {};
@@ -983,7 +983,8 @@ RM.addEventListener?.('change', () => paintRail(true));
 // Fonts and the load event both move things, but they usually land together: lay out once now, then once more, coalesced.
 let bootRaf = 0;
 const bootSoon = () => { cancelAnimationFrame(bootRaf); bootRaf = requestAnimationFrame(boot); };
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(bootSoon);
+/* The fonts come last in the file: ask for every one of them now (a browser only starts a face once it has laid something out in it), and measure the text once they are in. */
+(document.fonts && document.fonts.load ? Promise.all([...document.fonts].map(f => f.load().catch(() => 0))).then(() => document.fonts.ready) : Promise.resolve()).then(bootSoon, bootSoon);
 boot();
 addEventListener('load', bootSoon);
 if (location.hash === '#case-000') setTimeout(openC0, 400);

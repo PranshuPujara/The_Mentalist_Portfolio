@@ -923,20 +923,21 @@ def tour_html():
                   "Someone lies on the couch with a teacup on his chest. Rain runs down the windows. "
                   f"The camera ends on a whiteboard with three cases pinned to it: {titles[0]}, {titles[1]}, and {titles[2]}.")
     transcript = xesc(transcript)
-    html = "".join(out) + f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>{"".join(_SRC)}</defs></svg>' + f"""
+    # The title is the first thing in the page, and the shared drawings (about 150 KB) come after the film, so the first paint does not wait for them
+    html = f"""
 <section class="tour" id="tour" aria-label="Opening sequence: a walk through the case room">
   <div class="stage" id="stage" data-active="0">
+    <div class="title" id="title">
+      <p class="t-time">03:38 a.m. Case room 2.</p>
+      <p class="t-line">The lights are still on.</p>
+      <div class="t-cta"><button class="walk" id="walk" type="button">Walk in</button><span class="t-hint">or scroll</span></div>
+    </div>
     <div class="vp" id="vp">
       <div class="cam" data-g="shell"><div class="rig"><div class="world" id="world-shell">{"".join(shell)}</div></div></div>
       <div class="cam" data-g="props"><div class="rig"><div class="world" id="world">{"".join(props)}</div></div></div>
       <div class="cam" data-g="front"><div class="rig"><div class="world" id="world-front">{"".join(front)}</div></div></div>
     </div>
     <div class="fx bloom" id="bloom"></div><div class="fx flash"></div><div class="fx vig"></div><div class="fx grain"></div>
-    <div class="title" id="title">
-      <p class="t-time">03:38 a.m. Case room 2.</p>
-      <p class="t-line">The lights are still on.</p>
-      <div class="t-cta"><button class="walk" id="walk" type="button">Walk in</button><span class="t-hint">or scroll</span></div>
-    </div>
     <div class="subs" id="subs" aria-hidden="true"><p class="sl"></p><p class="sl"></p></div>
     <div class="hud" id="hud">
       <p class="tc" id="tc" aria-hidden="true">03:38:00</p>
@@ -945,5 +946,5 @@ def tour_html():
     </div>
     <p class="vh">{transcript}</p>
   </div>
-</section>"""
+</section>""" + "".join(out) + f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>{"".join(_SRC)}</defs></svg>'
     return html

@@ -129,11 +129,15 @@
     /* GPU memory is what this scene runs out of, and a Retina screen rasters every layer at 2x2. The cut-outs are never shown larger than about
        0.8x of their authored size, so on dense screens draw them at 3/4 size and let the compositor scale them up: same picture, 45% fewer pixels. */
     const dpr = window.devicePixelRatio || 1, mem = navigator.deviceMemory || 8;
-    const tier = dpr >= 1.75 ? (mem <= 4 ? 2 : 1) : dpr >= 1.4 || mem <= 4 ? 1 : 0;        // 0: full, 1: light, 2: lighter
+    /* "Lite" is the lightest drawing there is. Add ?lite to the address to see the film drawn that way (to compare the two on one machine, or to find out whether a drawing fault
+       comes from the graphics card running short of memory). */
+    let lite = false;
+    try { lite = /[?&]lite\b/.test(location.search); } catch (_) { }
+    const tier = lite ? 2 : dpr >= 1.75 ? (mem <= 4 ? 2 : 1) : dpr >= 1.4 || mem <= 4 ? 1 : 0;        // 0: full, 1: light, 2: lighter
     const LO = [1, 1.35, 1.6][tier];
     // Soft planes are drawn smaller and scaled up; how much smaller depends on the screen's density and memory. Sizes are whole pixels (fractional
     // layer sizes make Chrome drop tiles), the scale carries the remainder.
-    const LOF = window.PJ_LOF || [1, 1.4, 1.8][tier];
+    const LOF = window.PJ_LOF || (lite ? 2.2 : [1, 1.4, 1.8][tier]);
     if (LOF !== 1) for (const e of stage.querySelectorAll('.slab[data-lo]')) {
       const lo = +e.dataset.lo * (e.dataset.fx === '1' ? 1 : LOF), cw = +e.dataset.cw, ch = +e.dataset.ch, W = Math.ceil(cw / lo), H = Math.ceil(ch / lo);
       e.style.width = W + 'px'; e.style.height = H + 'px';
@@ -960,7 +964,7 @@
   }));
   // The film is walked through once, under its cover, before anyone sees it: the gate, the corridor and the first room are drawn, the layers that come and go along the way
   // have been switched on at least once, and the browser has them ready when the first frame is shown (and, if the reader scrolls back to them, a head start).
-  let warmed = false;
+  let warmed = false, abortWarm = false;   // abortWarm: the cover was lifted by the timer below while the walk-through was still running: it must stop at once, or it would keep moving the camera in front of the reader
   const settleFor = ft => Math.round(clamp(ft * 8, 160, 1400));
   async function warm() {
     if (warmed) return; warmed = true; warming = true;
@@ -968,16 +972,18 @@
     const pts = goal < .5 ? [.3, .285, .26, .22, .17, .12, .07, .03] : [goal - .06, goal - .03];
     let n = 0;
     for (const p of pts) {
-      if (performance.now() - t0 > 1500) break;
+      if (abortWarm || performance.now() - t0 > 1500) break;
       cur = clamp(p); render(cur); await frames(3); n += 3;
     }
+    if (abortWarm) return;
     const ft = (performance.now() - t0) / Math.max(1, n);   // how long a frame takes on this machine
     layout(); readScroll(); cur = target; jumped = false; rev = false; lastCz = 0; render(cur);
     await frames(3); await wait(settleFor(ft));                // the cover stays down until the browser has had time to draw what it was just given: longer on a slow machine
+    if (abortWarm) return;
     warming = false; show(); if (cur !== target) kick();
   }
   setTimeout(() => warm(), 1500);   // if the fonts never report in, start anyway
-  setTimeout(() => { if (!stage.classList.contains('ready')) { warming = false; layout(); readScroll(); cur = target; render(cur); show(); } }, 10000);   // and if the warm-up itself stalls, show the gate as it is rather than keep the cover down for good
+  setTimeout(() => { if (!stage.classList.contains('ready')) { abortWarm = true; warmed = true; warming = false; layout(); readScroll(); cur = target; render(cur); show(); } }, 10000);   // and if the warm-up itself stalls, show the gate as it is rather than keep the cover down for good
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => warm());
   addEventListener('load', () => { layout(); readScroll(); cur = target; render(cur); });
 
